@@ -19,7 +19,7 @@ const I18N = {
     phone: 'सम्पर्क नं.',
     focal: 'सम्पर्क व्यक्ति',
     noContacts: 'मिल्दो सम्पर्क विवरण फेला परेन।',
-    loadError: 'सम्पर्क विवरण लोड गर्न सकिएन। कृपया contacts.json जाँच गर्नुहोस्।',
+    loadError: 'सम्पर्क विवरण लोड गर्न सकिएन। कृपया data/contacts.json जाँच गर्नुहोस्।',
     toggle: 'EN',
     pageTitle: 'Bridge Branch Contacts | पुल महाशाखा'
   },
@@ -43,7 +43,7 @@ const I18N = {
     phone: 'Contact No.',
     focal: 'Focal Person',
     noContacts: 'No matching contact details found.',
-    loadError: 'Unable to load contact details. Please check contacts.json.',
+    loadError: 'Unable to load contact details. Please check data/contacts.json.',
     toggle: 'नेपाली',
     pageTitle: 'Bridge Branch Contacts | Department of Roads'
   }
@@ -159,7 +159,7 @@ function renderContacts() {
           <td>${escapeHtml(office.focal_person || '—')}</td>
         </tr>
       `).join('')
-    : `<tr><td colspan="6" style="text-align:center;color:#6b7280">${escapeHtml(t.noContacts)}</td></tr>`;
+    : `<tr><td colspan="6" class="table-empty">${escapeHtml(t.noContacts)}</td></tr>`;
 }
 
 function render() {
@@ -188,7 +188,7 @@ async function init() {
   bindEvents();
 
   try {
-    const response = await fetch('./contacts.json', { cache: 'no-store' });
+    const response = await fetch('./data/contacts.json', { cache: 'no-store' });
     if (!response.ok) {
       throw new Error(`Contacts data request failed: ${response.status} ${response.statusText}`);
     }

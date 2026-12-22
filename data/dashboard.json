@@ -1,6 +1,6 @@
 {
     "meta": {
-        "generated_at": "2026-12-22T10:38:54.407Z",
+        "generated_at": "2026-12-22T17:08:46.939Z",
         "currency_unit_ne": "रु. हजारमा",
         "currency_unit_en": "NPR (in Thousands)",
         "total_offices": 59,
@@ -48,8 +48,8 @@
         "remaining_liability_k": 22025116.055025402,
         "utilization_pct": 54.09,
         "status_counts": {
-            "completed": 22,
-            "sick": 3,
+            "completed": 23,
+            "sick": 2,
             "broken": 6,
             "pending_tender": 4,
             "completing_fy": 0,
@@ -79,8 +79,8 @@
             "remaining_liability_k": 7138571.452935399,
             "utilization_pct": 42.47,
             "status_counts": {
-                "completed": 4,
-                "sick": 1,
+                "completed": 5,
+                "sick": 0,
                 "broken": 0,
                 "pending_tender": 1,
                 "completing_fy": 0,
@@ -98,11 +98,11 @@
             "remaining_liability_k": 5209378.02654,
             "status_counts": {
                 "completed": 4,
-                "sick": 3,
+                "sick": 2,
                 "broken": 0,
                 "pending_tender": 0,
                 "completing_fy": 0,
-                "ongoing": 153
+                "ongoing": 154
             }
         },
         "काठमाडौं": {
@@ -129,12 +129,12 @@
             "paid_amount_k": 6531744.899,
             "remaining_liability_k": 3016467.9138300004,
             "status_counts": {
-                "completed": 4,
+                "completed": 5,
                 "sick": 0,
                 "broken": 2,
                 "pending_tender": 2,
                 "completing_fy": 0,
-                "ongoing": 101
+                "ongoing": 100
             }
         },
         "सुर्खेत": {
@@ -200,11 +200,11 @@
             "remaining_32": 0,
             "status_counts": {
                 "completed": 0,
-                "sick": 1,
+                "sick": 0,
                 "broken": 0,
                 "pending_tender": 0,
                 "completing_fy": 0,
-                "ongoing": 18
+                "ongoing": 19
             }
         },
         {
@@ -1161,12 +1161,12 @@
             "paid_32": 4173.69,
             "remaining_32": 4048.3100000000004,
             "status_counts": {
-                "completed": 0,
+                "completed": 1,
                 "sick": 0,
                 "broken": 0,
                 "pending_tender": 0,
                 "completing_fy": 0,
-                "ongoing": 1
+                "ongoing": 0
             }
         },
         {
@@ -27326,10 +27326,10 @@
             "office_code": "337010301",
             "office_name": "337010301 सडक डिभिजन इलाम",
             "supervision": "दमक",
-            "status_key": "sick",
-            "status_label_ne": "रुग्ण",
-            "status_label_en": "Sick / Critical",
-            "status_raw": "रुग्ण",
+            "status_key": "ongoing",
+            "status_label_ne": "निर्माणाधीन",
+            "status_label_en": "Ongoing",
+            "status_raw": "",
             "component_no_ne": "159",
             "component_no": "159",
             "bridge_name_ne": "सानो माई-२ इलाम-माईपोखरी-सन्दकपुर इलाम(विस्तृत सर्वेक्षण तथा डिजाइन)",
@@ -44579,10 +44579,10 @@
             "office_code": "337015101",
             "office_name": "337015101 सालझण्डी-सन्धिखर्क-ढोरपाटन सडक योजना, अर्घाखाँची",
             "supervision": "पोखरा",
-            "status_key": "ongoing",
-            "status_label_ne": "निर्माणाधीन",
-            "status_label_en": "Ongoing",
-            "status_raw": "",
+            "status_key": "completed",
+            "status_label_ne": "सम्पन्न भएको",
+            "status_label_en": "Completed",
+            "status_raw": "सम्पन्न भएको",
             "component_no_ne": "849",
             "component_no": "849",
             "bridge_name_ne": "पुल पुलेसा संरक्षण तथा मर्मत संभार",

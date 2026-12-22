@@ -3,10 +3,10 @@ const PAGE_SIZE = 50;
 const STATUS_META = [
   { key: 'completed', ne: 'सम्पन्न भएको', en: 'Completed', color: '#059669' },
   { key: 'sick', ne: 'रुग्ण', en: 'Sick / Critical', color: '#dc2626' },
-  { key: 'broken', ne: 'ठेक्का तोडिएको', en: 'Contract Broken', color: '#ea580c' },
+  { key: 'broken', ne: 'ठेक्का तोडिएको', en: 'Contract Broken', color: '#c2410c' },
   { key: 'pending_tender', ne: 'ठेक्का हुन बाँकी', en: 'Pending Tender', color: '#d97706' },
-  { key: 'completing_fy', ne: 'यस आ.व.मा सम्पन्न हुने', en: 'Completing This Fiscal Year', color: '#0284c7' },
-  { key: 'ongoing', ne: 'निर्माणाधीन', en: 'Ongoing', color: '#2563eb' }
+  { key: 'completing_fy', ne: 'यस आ.व.मा सम्पन्न हुने', en: 'Completing This Fiscal Year', color: '#7c3aed' },
+  { key: 'ongoing', ne: 'निर्माणाधीन', en: 'Ongoing', color: '#0284c7' }
 ];
 
 const I18N = {
@@ -503,6 +503,9 @@ function renderCharts(agg) {
   if (state.charts.status) state.charts.status.destroy();
   if (state.charts.compare) state.charts.compare.destroy();
 
+  const t = I18N[state.lang];
+  const isNarrow = window.innerWidth <= 600;
+
   state.charts.status = new Chart(statusCanvas, {
     type: 'doughnut',
     data: {
@@ -510,38 +513,61 @@ function renderCharts(agg) {
       datasets: [{
         data: STATUS_META.map(item => agg.status[item.key]),
         backgroundColor: STATUS_META.map(item => item.color),
-        borderWidth: 1
+        borderColor: '#ffffff',
+        borderWidth: 2
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { position: 'bottom' } }
+      cutout: '58%',
+      plugins: {
+        legend: {
+          position: isNarrow ? 'bottom' : 'right',
+          labels: { boxWidth: 10, padding: 10 }
+        },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const total = ctx.dataset.data.reduce((a, b) => a + b, 0) || 1;
+              const pct = ((ctx.parsed / total) * 100).toFixed(1);
+              return `${ctx.label}: ${fmtNum(ctx.parsed)} (${pct}%)`;
+            }
+          }
+        }
+      }
     }
   });
 
   state.charts.compare = new Chart(compareCanvas, {
     type: 'bar',
     data: {
-      labels: ['33701122 (स्थानीय)', '33701132 (रणनीतिक)'],
+      labels: [t.localBudgetHead, t.strategicBudgetHead],
       datasets: [
         {
           label: state.lang === 'ne' ? 'ठेक्का रकम' : 'Contract Amount',
           data: [agg.compareByBudget['33701122'].amount, agg.compareByBudget['33701132'].amount],
-          backgroundColor: '#1d4ed8'
+          backgroundColor: '#1d4ed8',
+          borderRadius: 4
         },
         {
           label: state.lang === 'ne' ? 'भुक्तानी' : 'Cumulative Paid',
           data: [agg.compareByBudget['33701122'].paid, agg.compareByBudget['33701132'].paid],
-          backgroundColor: '#059669'
+          backgroundColor: '#059669',
+          borderRadius: 4
         }
       ]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      scales: { y: { ticks: { callback: value => fmtCompact(value) } } },
-      plugins: { legend: { position: 'bottom' } }
+      scales: {
+        y: { beginAtZero: true, ticks: { callback: value => fmtCompact(value) } }
+      },
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 10, padding: 10 } },
+        tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmtCurrency(ctx.parsed.y)}` } }
+      }
     }
   });
 }
@@ -626,7 +652,7 @@ function renderContractTable(budgetHead, columns, bodyId, paginationId) {
           return `<td data-col="${column.key}"${column.numeric ? ' class="numeric"' : ''}>${escapeHtml(displayValue)}</td>`;
         }).join('')}</tr>`;
       }).join('')
-    : `<tr><td colspan="${columns.length + 2}" style="text-align:center;color:#6b7280">${escapeHtml(t.noContracts)}</td></tr>`;
+    : `<tr><td colspan="${columns.length + 2}" class="table-empty">${escapeHtml(t.noContracts)}</td></tr>`;
 
   body.querySelectorAll('button.btn-view[data-idx]').forEach(button => {
     button.addEventListener('click', event => {
@@ -826,7 +852,7 @@ function renderDetailContents(project) {
       scales: {
         x: {
           beginAtZero: true,
-          ticks: { callback: value => fmtCurrency(value) }
+          ticks: { maxTicksLimit: 5, callback: value => fmtCompact(value) }
         },
         y: { grid: { display: false } }
       },
@@ -986,7 +1012,7 @@ async function init() {
   bindEvents();
 
   try {
-    const response = await fetch('./dashboard.json', { cache: 'no-store' });
+    const response = await fetch('./data/dashboard.json', { cache: 'no-store' });
     if (!response.ok) throw new Error(`Dashboard data request failed: ${response.status} ${response.statusText}`);
 
     const data = await response.json();
