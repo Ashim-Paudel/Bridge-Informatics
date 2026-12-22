@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bridge Branch Dashboard | पुल महाशाखा</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">DoR</div>
+        <div>
+          <h1 id="site-title">पुल महाशाखा ड्यासबोर्ड</h1>
+          <p id="site-subtitle">सडक विभाग · चाकुपाट, ललितपुर</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="meta-pill">
+          <span id="lbl-updated">अन्तिम अद्यावधिक:</span>
+          <strong id="last-updated">—</strong>
+        </div>
+
+        <button id="lang-toggle" type="button" class="btn-outline">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="error-banner" class="error-banner" role="alert" hidden></div>
+  </div>
+
+  <div class="container shared-filter-bar" id="shared-filter-bar">
+    <span class="filter-cue" id="filter-cue">फिल्टर:</span>
+    <div class="filter-control">
+      <label id="filter-supervision-label" for="filter-supervision">सुपरीवेक्षण</label>
+      <select id="filter-supervision" aria-label="सुपरीवेक्षण कार्यालय">
+        <option value="ALL">सबै सुपरीवेक्षण</option>
+      </select>
+    </div>
+    <div class="filter-control">
+      <label id="filter-budget-head-label" for="filter-budget-head">बजेट उप-शीर्षक</label>
+      <select id="filter-budget-head" aria-label="बजेट उप-शीर्षक">
+        <option value="ALL">सबै उप-शीर्षक</option>
+        <option value="33701122">33701122 (स्थानीय)</option>
+        <option value="33701132">33701132 (रणनीतिक)</option>
+      </select>
+    </div>
+  </div>
+
+  <main class="container main">
+    <!-- 6-Tile Status Strip -->
+    <section class="status-grid" id="status-tiles"></section>
+
+    <!-- Top KPIs -->
+    <section class="kpi-grid">
+      <article class="card kpi-card">
+        <span class="label" id="lbl-total-contracts">कुल ठेक्का संख्या</span>
+        <strong class="value" id="kpi-total-contracts">0</strong>
+        <span class="sub" id="kpi-contract-split">33701122: 0 | 33701132: 0</span>
+      </article>
+
+      <article class="card kpi-card">
+        <span class="label" id="lbl-total-amount">कुल ठेक्का रकम</span>
+        <strong class="value" id="kpi-total-amount">—</strong>
+        <span class="sub" id="lbl-unit-1">रु. हजारमा</span>
+      </article>
+
+      <article class="card kpi-card">
+        <span class="label" id="lbl-total-paid">कुल भुक्तानी</span>
+        <strong class="value" id="kpi-total-paid">—</strong>
+        <span class="sub" id="kpi-util-rate">प्रयोग दर: 0%</span>
+      </article>
+
+      <article class="card kpi-card">
+        <span class="label" id="lbl-remaining">बाँकी दायित्व</span>
+        <strong class="value" id="kpi-remaining">—</strong>
+        <span class="sub" id="kpi-avg-max">औसत: — | अधिकतम: —</span>
+      </article>
+    </section>
+
+    <!-- Utilization Bar -->
+    <section class="card util-card">
+      <div class="util-header">
+        <span id="lbl-util-title">वित्तीय प्रगति (Financial Utilization)</span>
+        <strong id="util-percent-text">0%</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="util-bar" style="width: 0%"></div>
+      </div>
+    </section>
+
+    <!-- Comparison Charts -->
+    <section class="chart-grid">
+      <article class="card">
+        <h2 id="lbl-chart-status">ठेक्का अवस्था वितरण</h2>
+        <div class="chart-wrap">
+          <canvas id="chart-status"></canvas>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2 id="lbl-chart-compare">स्थानीय (33701122) vs रणनीतिक (33701132)</h2>
+        <div class="chart-wrap">
+          <canvas id="chart-compare"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <!-- Separate Budget Head Project Explorer -->
+    <section class="card">
+      <div class="section-head">
+        <h2 id="lbl-projects-title">ठेक्का विवरण</h2>
+        <div class="tabs" role="tablist" aria-label="Budget Head Tabs">
+          <button id="tab-btn-22" type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="33701122">
+            33701122
+          </button>
+          <button id="tab-btn-32" type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="33701132">
+            33701132
+          </button>
+        </div>
+
+        <div class="filter-group">
+          <select id="filter-status" aria-label="Contract Status">
+            <option value="ALL">सबै अवस्था (All Statuses)</option>
+            <option value="completed">सम्पन्न भएको</option>
+            <option value="sick">रुग्ण</option>
+            <option value="broken">ठेक्का तोडिएको</option>
+            <option value="pending_tender">ठेक्का हुन बाँकी</option>
+            <option value="completing_fy">यस आ.व.मा सम्पन्न हुने</option>
+            <option value="ongoing">निर्माणाधीन</option>
+          </select>
+          <input id="project-search" type="search" placeholder="पुल, ठेक्का नं. वा कार्यालय खोज्नुहोस्..." />
+        </div>
+      </div>
+
+      <div id="panel-22" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-22">
+        <div class="table-wrap">
+          <table id="table-22">
+            <thead>
+              <tr id="head-22">
+                <th data-col="view">हेर्नुहोस्</th>
+                <th data-col="serial">सि.नं.</th>
+                <th data-col="contract_no">ठेक्का नं.</th>
+                <th data-col="bridge_name">पुलको नाम</th>
+                <th data-col="status">अवस्था</th>
+                <th data-col="contract_amount_k">ठेक्का रकम (हजार)</th>
+                <th data-col="progress">प्रगति</th>
+              </tr>
+            </thead>
+            <tbody id="body-22"></tbody>
+          </table>
+        </div>
+        <div id="pagination-22" class="pagination"></div>
+      </div>
+
+      <div id="panel-32" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-32" hidden>
+        <div class="table-wrap">
+          <table id="table-32">
+            <thead>
+              <tr id="head-32">
+                <th data-col="view">हेर्नुहोस्</th>
+                <th data-col="serial">सि.नं.</th>
+                <th data-col="contract_no">ठेक्का नं.</th>
+                <th data-col="bridge_name">पुलको नाम</th>
+                <th data-col="status">अवस्था</th>
+                <th data-col="contract_amount_k">ठेक्का रकम (हजार)</th>
+                <th data-col="progress">प्रगति</th>
+              </tr>
+            </thead>
+            <tbody id="body-32"></tbody>
+          </table>
+        </div>
+        <div id="pagination-32" class="pagination"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Row Detail Modal -->
+  <div id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+    <section class="detail-dialog">
+      <header class="detail-hero">
+        <div class="detail-hero-heading">
+          <span id="detail-status-badge" class="badge detail-badge-lg"></span>
+          <div class="detail-title-group">
+            <h2 id="detail-title">परियोजना विवरण</h2>
+            <p id="detail-status-note" hidden></p>
+          </div>
+        </div>
+        <div class="detail-hero-actions">
+          <button id="detail-copy" type="button" class="btn-outline">सारांश प्रतिलिपि गर्नुहोस्</button>
+          <button id="detail-close" type="button" class="btn-outline" aria-label="Close">×</button>
+        </div>
+        <span id="detail-copy-feedback" class="detail-copy-feedback" aria-live="polite"></span>
+      </header>
+
+      <div class="detail-content">
+        <div class="detail-visual-grid">
+          <section class="detail-progress-grid">
+            <div class="detail-progress-item">
+              <div class="detail-progress-head">
+                <span id="lbl-detail-physical">भौतिक प्रगति</span>
+                <strong id="detail-physical-value">0%</strong>
+              </div>
+              <div class="detail-progress-track">
+                <div id="detail-physical-bar" class="detail-progress-fill physical"></div>
+              </div>
+            </div>
+            <div class="detail-progress-item">
+              <div class="detail-progress-head">
+                <span id="lbl-detail-financial">वित्तीय प्रगति</span>
+                <strong id="detail-financial-value">0%</strong>
+              </div>
+              <div class="detail-progress-track">
+                <div id="detail-financial-bar" class="detail-progress-fill financial"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="detail-finance-section">
+            <h3 id="lbl-detail-finance">वित्तीय विवरण (रु. हजारमा)</h3>
+            <div class="detail-chart-wrap">
+              <canvas id="detail-finance-chart"></canvas>
+            </div>
+          </section>
+        </div>
+
+        <hr class="detail-divider" />
+
+        <table class="detail-table">
+          <tbody id="detail-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <nav class="nav-links footer-nav" aria-label="मुख्य नेभिगेसन">
+        <a id="nav-dashboard" class="nav-link active" href="./index.html" aria-current="page">ड्यासबोर्ड</a>
+        <a id="nav-contacts" class="nav-link" href="./contacts.html">सम्पर्क निर्देशिका</a>
+      </nav>
+      <p>सडक विभाग, पुल महाशाखा · चाकुपाट, ललितपुर</p>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,480 @@
+{
+  "meta": {
+    "generated_at": "2026-12-22T07:04:50.331Z",
+    "total_offices": 59
+  },
+  "offices": [
+    {
+      "office_code": "337010101",
+      "office_name": "337010101 मुलघाट दोभान ओलाङ्चुङगोला सडक योजना ताप्लेजुङ, ताप्लेजुङ",
+      "supervision": "दमक",
+      "email": "torp.dor@gmail.com",
+      "phone": "9849676165",
+      "focal_person": "सिंहबहादुर बिस्ट"
+    },
+    {
+      "office_code": "337010301",
+      "office_name": "337010301 सडक डिभिजन इलाम",
+      "supervision": "दमक",
+      "email": "droilam72@gmail.com",
+      "phone": "9860129585",
+      "focal_person": "पवन भट्टराई"
+    },
+    {
+      "office_code": "337010402",
+      "office_name": "337010402 सडक डिभिजन तुम्लिङटार, संखुवासभा",
+      "supervision": "दमक",
+      "email": "drotumlingtar@gmail.com",
+      "phone": "9852058050",
+      "focal_person": "दिपेन्द्र पाण्डे"
+    },
+    {
+      "office_code": "337010601",
+      "office_name": "337010601 सडक डिभिजन धनकुटा, धनकुटा",
+      "supervision": "दमक",
+      "email": "dro.dhkt@gmail.com",
+      "phone": "9849454035",
+      "focal_person": "राजेन्द्र प्रसाद शाह"
+    },
+    {
+      "office_code": "337011001",
+      "office_name": "337011001 सडक डिभिजन हर्कपुर, ओखलढुंगा",
+      "supervision": "दमक",
+      "email": "droharkapur@gmail.com",
+      "phone": "9851125830",
+      "focal_person": "सबिन जोशी"
+    },
+    {
+      "office_code": "337011101",
+      "office_name": "337011101 गाइघाट दिक्तेल सडक योजना गाइघाट, उदयपुर",
+      "supervision": "दमक",
+      "email": "gdrp05152@gmail.com",
+      "phone": "9852832492",
+      "focal_person": "विवेक पाण्डे"
+    },
+    {
+      "office_code": "337011103",
+      "office_name": "337011103 मिर्चैया-कटारी-घुर्मि सडक योजना, कटारी",
+      "supervision": "दमक",
+      "email": "mkgroadproject@gmail.com",
+      "phone": "9841427280",
+      "focal_person": "विवेक पाण्डे"
+    },
+    {
+      "office_code": "337011201",
+      "office_name": "337011201 सडक डिभिजन दमक, झापा",
+      "supervision": "दमक",
+      "email": "drodamak@gmail.com",
+      "phone": "9851123348",
+      "focal_person": "श्यामकुमार यादव"
+    },
+    {
+      "office_code": "337011301",
+      "office_name": "337011301 सडक डिभिजन विराटनगर, मोरङ",
+      "supervision": "दमक",
+      "email": "sadakdivisionbrt@gmail.com",
+      "phone": "9851325196",
+      "focal_person": "नाराण प्रसाद निहुरे"
+    },
+    {
+      "office_code": "337011402",
+      "office_name": "337011402 पुल योजना पूर्बी क्षेत्र सेक्टर नं. १ धरान, सुनसरी",
+      "supervision": "दमक",
+      "email": "bp1bardibas@gmail.com",
+      "phone": "9858037327",
+      "focal_person": "आशिष थापा मगर"
+    },
+    {
+      "office_code": "337011407",
+      "office_name": "337011407 तमोर कोरिडोर चतरा मुलघाट सुभाडखोला सडक योजना मुलघाट, सुनसरी",
+      "supervision": "दमक",
+      "email": "tamorcorridor@gmail.com",
+      "phone": "9841756208",
+      "focal_person": "मनिष मान शाक्य"
+    },
+    {
+      "office_code": "337011601",
+      "office_name": "337011601 सडक डिभिजन लाहान, सिराहा",
+      "supervision": "दमक",
+      "email": "drolahan@gmail.com",
+      "phone": "9852860129",
+      "focal_person": "ध्रुव कुमार झा"
+    },
+    {
+      "office_code": "337011701",
+      "office_name": "337011701 सडक डिभिजन जनकपुर, धनुषा",
+      "supervision": "काठमाडौं",
+      "email": "rdjanakpur@gmail.com",
+      "phone": "9844099627",
+      "focal_person": "दारोगा प्रसाद"
+    },
+    {
+      "office_code": "337011801",
+      "office_name": "337011801 जटही - जनकपुर- ढल्केवर सडक योजना बर्दिवास, महोत्तरी",
+      "supervision": "काठमाडौं",
+      "email": "rdjanakpur@gmail.com",
+      "phone": "9844099627",
+      "focal_person": "दारोगा प्रसाद"
+    },
+    {
+      "office_code": "337012001",
+      "office_name": "337012001 सडक डिभिजन चन्द्रनिगाहपुर, रौतहट",
+      "supervision": "काठमाडौं",
+      "email": "drochandranigahpur@gmail.com, roadofficechapur@gmail.com",
+      "phone": "9855038807",
+      "focal_person": "अरुणकुमार लाल कर्ण"
+    },
+    {
+      "office_code": "337012301",
+      "office_name": "337012301 सडक डिभिजन चरिकोट, दोलखा",
+      "supervision": "काठमाडौं",
+      "email": "charikotdro1@gmail.com",
+      "phone": "9856026842",
+      "focal_person": "नारायण दत्त भण्डारी"
+    },
+    {
+      "office_code": "337012401",
+      "office_name": "337012401 सडक डिभिजन खुर्कोट, रामेछाप",
+      "supervision": "काठमाडौं",
+      "email": "drokhtdor@gmail.com,drokhtdor@gmail.com",
+      "phone": "9857821700",
+      "focal_person": "पारशमणि हमाल"
+    },
+    {
+      "office_code": "337012901",
+      "office_name": "337012901 गल्छी-त्रिशुली-मैलुङ्ग-स्याप्रुबेंशी-रसुवागढी सडक योजना, नुवाकोट",
+      "supervision": "काठमाडौं",
+      "email": "gtmsrrp.dor@gmail.com",
+      "phone": "9851212682",
+      "focal_person": "कृष्णनाथ ओझा"
+    },
+    {
+      "office_code": "337012902",
+      "office_name": "337012902 सडक डिभिजन नुवाकोट, नुवाकोट",
+      "supervision": "काठमाडौं",
+      "email": "rdnuwakot09@gmail.com",
+      "phone": "9851137697",
+      "focal_person": "बद्रि प्रसाद शर्मा"
+    },
+    {
+      "office_code": "337013102",
+      "office_name": "337013102 सडक डिभिजन भरतपुर, चितवन",
+      "supervision": "काठमाडौं",
+      "email": "rdbharatpur7@gmail.com,",
+      "phone": "9851177857",
+      "focal_person": "नारायणप्रसाद लामिछाने"
+    },
+    {
+      "office_code": "337013201",
+      "office_name": "337013201 सडक डिभिजन हेटौँडा, मकवानपुर",
+      "supervision": "काठमाडौं",
+      "email": "roaddivisionhetauda@gmail.com",
+      "phone": "9855069272",
+      "focal_person": "किरण कार्की"
+    },
+    {
+      "office_code": "337013301",
+      "office_name": "337013301 सडक डिभिजन भक्तपुर, भक्तपुर",
+      "supervision": "काठमाडौं",
+      "email": "droadbhaktapur@gmail.com",
+      "phone": "9851400279",
+      "focal_person": "सुमन योगेश"
+    },
+    {
+      "office_code": "337013403",
+      "office_name": "337013403 काठमाण्डौ चक्रपथ सडक विस्तार योजना",
+      "supervision": "काठमाडौं",
+      "email": "kcsyl123@gmail.com,dorkvrip2064@gmail.com",
+      "phone": "9851091940",
+      "focal_person": "आशिका पोखरेल"
+    },
+    {
+      "office_code": "337013404",
+      "office_name": "337013404 कान्ति राजमार्ग सडक योजना, ललितपुर",
+      "supervision": "काठमाडौं",
+      "email": "klrp@dor.gov.np",
+      "phone": "9765023963",
+      "focal_person": "मेघराज मरासिनी"
+    },
+    {
+      "office_code": "337013407",
+      "office_name": "337013407 सडक डिभिजन पाटन, ललितपुर",
+      "supervision": "काठमाडौं",
+      "email": "drolalitpur075@gmail.com",
+      "phone": "9851210214",
+      "focal_person": "गोपालप्रसाद खकुरेल"
+    },
+    {
+      "office_code": "337013506",
+      "office_name": "337013506 पूल योजना मध्य क्षेत्र सेक्टर नं. २ काठमाडौ",
+      "supervision": "काठमाडौं",
+      "email": "bridgesector2@gmail.com",
+      "phone": "9849064262",
+      "focal_person": "रत्नलक्ष्मी बज्राचार्य"
+    },
+    {
+      "office_code": "337013512",
+      "office_name": "337013512 सडक डिभिजन काठमाडौ, काठमाडौ",
+      "supervision": "काठमाडौं",
+      "email": "droktm1@gmail.com",
+      "phone": "9851041602",
+      "focal_person": "सुवोध कुमार देवकोटा"
+    },
+    {
+      "office_code": "337013520",
+      "office_name": "337013520 सडक विभाग",
+      "supervision": "काठमाडौं",
+      "email": "dorbridgebranch2@gmail.com",
+      "phone": "",
+      "focal_person": ""
+    },
+    {
+      "office_code": "337013601",
+      "office_name": "337013601 गोरखा सडक योजना, गोरखा",
+      "supervision": "पोखरा",
+      "email": "11kiloroad@gmail.com",
+      "phone": "9856043488",
+      "focal_person": "विनोद पुन"
+    },
+    {
+      "office_code": "337013701",
+      "office_name": "337013701 डुम्रे बेशीशहर चामे मनाङ्ग सडक योजना, लमजुङ",
+      "supervision": "पोखरा",
+      "email": "dbc.roadproject@gmail.com",
+      "phone": "9856005150",
+      "focal_person": "सतिश सुबेदी"
+    },
+    {
+      "office_code": "337013801",
+      "office_name": "337013801 सडक डिभिजन दमौली तनहुँ, तनहुँ",
+      "supervision": "पोखरा",
+      "email": "damaulidivision@gmail.com",
+      "phone": "9851181656",
+      "focal_person": "राजिव श्रेष्ठ"
+    },
+    {
+      "office_code": "337013901",
+      "office_name": "337013901 सडक डिभिजन पोखरा, कास्की",
+      "supervision": "पोखरा",
+      "email": "dropokhara@gmail.com",
+      "phone": "9841255926",
+      "focal_person": "कृष्णराज अधिकारी"
+    },
+    {
+      "office_code": "337013905",
+      "office_name": "337013905 पुल सेक्टर पोखरा",
+      "supervision": "पोखरा",
+      "email": "bs-pokhara@dor.gov.np",
+      "phone": "9841255926",
+      "focal_person": "कृष्णराज अधिकारी"
+    },
+    {
+      "office_code": "337014101",
+      "office_name": "337014101 कालिगण्डकी कोरिडोर (बेनी जोमसोम कोरला सडक योजना) जोमसोम, मुस्ताङ",
+      "supervision": "पोखरा",
+      "email": "kcrp-bjk@dor.gov.np",
+      "phone": "9851200763",
+      "focal_person": "तेेजश्वी शर्मा"
+    },
+    {
+      "office_code": "337014501",
+      "office_name": "337014501 सडक डिभिजन बाग्लुङ, बागुलङ",
+      "supervision": "पोखरा",
+      "email": "drobaglung@gmail.com",
+      "phone": "9857621638 , 9851174623",
+      "focal_person": "हरिप्रसाद सुबेदी"
+    },
+    {
+      "office_code": "337014802",
+      "office_name": "337014802 सडक डिभिजन बुटवल, रुपन्देही",
+      "supervision": "पोखरा",
+      "email": "roaddivisionbutwal@gmail.com",
+      "phone": "9857071146",
+      "focal_person": "सि.डि.ई. नवराज बास्तोला"
+    },
+    {
+      "office_code": "337014901",
+      "office_name": "337014901 सडक डिभिजन शिवपुर, कपिलवस्तु",
+      "supervision": "पोखरा",
+      "email": "droshivapur@gmail.com",
+      "phone": "9857014076",
+      "focal_person": "सबिन कोइराला"
+    },
+    {
+      "office_code": "337015001",
+      "office_name": "337015001 सडक डिभिजन पाल्पा, पाल्पा",
+      "supervision": "पोखरा",
+      "email": "dropalpa@gmail.com",
+      "phone": "9857065921",
+      "focal_person": "रामपुकार जयसवाल"
+    },
+    {
+      "office_code": "337015101",
+      "office_name": "337015101 सालझण्डी-सन्धिखर्क-ढोरपाटन सडक योजना, अर्घाखाँची",
+      "supervision": "पोखरा",
+      "email": "ssdrp.dor@gmail.com",
+      "phone": "9857066460",
+      "focal_person": "गागलबहादुर भण्डारी"
+    },
+    {
+      "office_code": "337015401",
+      "office_name": "337015401 शहिद मार्ग सडक योजना, रोल्पा",
+      "supervision": "पोखरा",
+      "email": "dorshahidmarga.roadproject@gmail.com",
+      "phone": "9851118585",
+      "focal_person": "माधवप्रसाद अधिकारी"
+    },
+    {
+      "office_code": "337015501",
+      "office_name": "337015501 सडक डिभिजन प्यूठान, प्यूठान",
+      "supervision": "सुर्खेत",
+      "email": "drofficepyuthan@gmail.com",
+      "phone": "9856032230",
+      "focal_person": "दिपक सुनार"
+    },
+    {
+      "office_code": "337015601",
+      "office_name": "337015601 सडक डिभिजन घोराही, दाङ",
+      "supervision": "पोखरा",
+      "email": "drodng@gmail.com",
+      "phone": "9857860203",
+      "focal_person": "दिपेन्द्रबहादुर बिष्ट"
+    },
+    {
+      "office_code": "337015701",
+      "office_name": "337015701 सडक डिभिजन नेपालगंज, बाँके",
+      "supervision": "सुर्खेत",
+      "email": "dronepalgunj@gmail.com",
+      "phone": "9857034471",
+      "focal_person": "नरेन्द्रप्रसाद भट्ट"
+    },
+    {
+      "office_code": "337015702",
+      "office_name": "337015702 पुल योजना पश्चिम सेक्टर नं. ३ बाँके",
+      "supervision": "सुर्खेत",
+      "email": "bps3npj@gmail.com",
+      "phone": "9841945576",
+      "focal_person": "सविना रानाभाट"
+    },
+    {
+      "office_code": "337015901",
+      "office_name": "337015901 सडक डिभिजन चौरजहारी",
+      "supervision": "सुर्खेत",
+      "email": "drocjirukum@gmail.com",
+      "phone": "9858051080",
+      "focal_person": "खुमबहादुर भण्डारी"
+    },
+    {
+      "office_code": "337016101",
+      "office_name": "337016101 भेरी कोरिडोर (जाजरकोट-दुनै-मरिम-तिन्जे-धो) सडक योजना दुनै डोल्पा",
+      "supervision": "सुर्खेत",
+      "email": "bcrp2079@gmail.com",
+      "phone": "9851070750",
+      "focal_person": "नरेेश केशरी"
+    },
+    {
+      "office_code": "337016201",
+      "office_name": "337016201 सडक डिभिजन जुम्ला, जुम्ला",
+      "supervision": "सुर्खेत",
+      "email": "drojumla@gmail.com",
+      "phone": "9858366601",
+      "focal_person": "श्रवण कुमार महतारा"
+    },
+    {
+      "office_code": "337016401",
+      "office_name": "337016401 हिल्सा सिमिकोट आयोजना",
+      "supervision": "सुर्खेत",
+      "email": "hsrphumla74@gmail.com",
+      "phone": "9841870653",
+      "focal_person": "बेलबहादुर नेपाली"
+    },
+    {
+      "office_code": "337016801",
+      "office_name": "337016801 सडक डिभिजन विरेन्द्रनगर, सुर्खेत",
+      "supervision": "सुर्खेत",
+      "email": "roaddivisionsurkhet@gmail.com",
+      "phone": "9849947182",
+      "focal_person": "विवसवावु सदादेव"
+    },
+    {
+      "office_code": "337016804",
+      "office_name": "337016804 पुल सेक्टर नं.5 सुर्खेत",
+      "supervision": "सुर्खेत",
+      "email": "surkhetbridgesector@gmail.com",
+      "phone": "9858036220",
+      "focal_person": "देवेन्द्र भट्टराई"
+    },
+    {
+      "office_code": "337017001",
+      "office_name": "337017001 चैनपुर-ताक्लाकोट सडक योजना, बझाङ",
+      "supervision": "सुर्खेत",
+      "email": "setirajmargnorth@gmail.com",
+      "phone": "9842434964",
+      "focal_person": "बिरेन्द्रकुमार यादव"
+    },
+    {
+      "office_code": "337017101",
+      "office_name": "337017101 सडक डिभिजन कुलपाते, डोटी",
+      "supervision": "सुर्खेत",
+      "email": "drodoti2016@gmail.com",
+      "phone": "9860193544",
+      "focal_person": "रमेश भट्टराई"
+    },
+    {
+      "office_code": "337017102",
+      "office_name": "337017102 धनगढी- खुटिया- दिपायल- चैनपुर- उरैभन्ज्याङ सडक योजना विपिनगरडोटी",
+      "supervision": "सुर्खेत",
+      "email": "rtunit@dor.gov.np",
+      "phone": "9858482055",
+      "focal_person": "शशांक मिश्र"
+    },
+    {
+      "office_code": "337017201",
+      "office_name": "337017201 सडक डिभिजन साँफेबगर, अछाम",
+      "supervision": "सुर्खेत",
+      "email": "drosanfe@gmail.com",
+      "phone": "9841026391",
+      "focal_person": "बलिराज मल्ल"
+    },
+    {
+      "office_code": "337017202",
+      "office_name": "337017202 सेती लोकमार्ग टिकापुर लोडे चैनपुर ताक्लाकोट सडक योजना, अछाम",
+      "supervision": "सुर्खेत",
+      "email": "srrproadproject@gmail.com",
+      "phone": "9851168671",
+      "focal_person": "राम कुमार देव"
+    },
+    {
+      "office_code": "337017301",
+      "office_name": "337017301 दार्चुला टि‌कर सडक आयोजना, दार्चुला",
+      "supervision": "सुर्खेत",
+      "email": "dtrpoffice@gmail.com",
+      "phone": "9854045175",
+      "focal_person": "इश्वर कार्की"
+    },
+    {
+      "office_code": "337017401",
+      "office_name": "337017401 सडक डिभिजन बैतडी, बैतडी",
+      "supervision": "सुर्खेत",
+      "email": "drobaitadi@gmail.com",
+      "phone": "9858745423",
+      "focal_person": "किरण सुवेदी"
+    },
+    {
+      "office_code": "337017601",
+      "office_name": "337017601 महाकाली पुल योजना, कन्चनपुर",
+      "supervision": "सुर्खेत",
+      "email": "mbp.dor@gmail.com",
+      "phone": "9851141589",
+      "focal_person": "नेत्र प्रसाद देवकोटा"
+    },
+    {
+      "office_code": "337017602",
+      "office_name": "337017602 सडक डिभिजन महेन्द्रनगर, कन्चनपुर",
+      "supervision": "सुर्खेत",
+      "email": "dromnr3@gmail.com",
+      "phone": "9867145161",
+      "focal_person": "राजेशकुमार यादव"
+    }
+  ]
+}

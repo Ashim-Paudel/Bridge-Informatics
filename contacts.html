@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bridge Branch Contacts | पुल महाशाखा</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">DoR</div>
+        <div>
+          <h1 id="site-title">पुल महाशाखा ड्यासबोर्ड</h1>
+          <p id="site-subtitle">सडक विभाग · चाकुपाट, ललितपुर</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="meta-pill">
+          <span id="lbl-updated">अन्तिम अद्यावधिक:</span>
+          <strong id="last-updated">—</strong>
+        </div>
+        <button id="lang-toggle" type="button" class="btn-outline">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="error-banner" class="error-banner" role="alert" hidden></div>
+  </div>
+
+  <main class="container main contacts-main">
+    <div class="shared-filter-bar contact-filter-bar">
+      <span class="filter-cue" id="filter-cue">फिल्टर:</span>
+      <div class="filter-control">
+        <label id="filter-supervision-label" for="filter-supervision">सुपरीवेक्षण कार्यालय</label>
+        <select id="filter-supervision" aria-label="सुपरीवेक्षण कार्यालय">
+          <option value="ALL">सबै सुपरीवेक्षण</option>
+        </select>
+      </div>
+      <div class="filter-control">
+        <label id="contact-search-label" for="contact-search">खोज्नुहोस्</label>
+        <input id="contact-search" type="search" placeholder="कार्यालय, सम्पर्क व्यक्ति वा सम्पर्क विवरण खोज्नुहोस्..." />
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="section-head">
+        <h2 id="contacts-title">कार्यालय सम्पर्क निर्देशिका</h2>
+      </div>
+      <div class="table-wrap">
+        <table id="contactsTable">
+          <thead>
+            <tr>
+              <th id="th-sn" scope="col">क्र.सं.</th>
+              <th id="th-code" scope="col">कार्यालय कोड</th>
+              <th id="th-name" scope="col">कार्यालयको नाम</th>
+              <th id="th-email" scope="col">इमेल</th>
+              <th id="th-phone" scope="col">सम्पर्क नं.</th>
+              <th id="th-focal" scope="col">सम्पर्क व्यक्ति</th>
+            </tr>
+          </thead>
+          <tbody id="contacts-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <nav class="nav-links footer-nav" aria-label="मुख्य नेभिगेसन">
+        <a id="nav-dashboard" class="nav-link" href="./index.html">ड्यासबोर्ड</a>
+        <a id="nav-contacts" class="nav-link active" href="./contacts.html" aria-current="page">सम्पर्क निर्देशिका</a>
+      </nav>
+      <p>सडक विभाग, पुल महाशाखा · चाकुपाट, ललितपुर</p>
+    </div>
+  </footer>
+
+  <script src="./contacts.js" defer></script>
+</body>
+</html>
