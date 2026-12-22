@@ -77,6 +77,11 @@ function getLocalized(record, key) {
   return record[translatedKey] || record[key] || record[`${key}_ne`] || '';
 }
 
+function getEmails(record) {
+  if (Array.isArray(record.emails)) return record.emails.filter(Boolean).join(', ');
+  return getText(record.email);
+}
+
 function renderLabels() {
   const t = I18N[state.lang];
   document.documentElement.lang = state.lang;
@@ -119,7 +124,7 @@ function renderLabels() {
 function populateSupervisionFilter() {
   const select = document.getElementById('filter-supervision');
   const t = I18N[state.lang];
-  const offices = state.data ? state.data.offices : [];
+  const offices = state.data ? (state.data.offices || state.data.contacts || []) : [];
   const supervisions = [...new Set(offices.map(office => getText(office.supervision)).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b));
 
@@ -134,7 +139,7 @@ function populateSupervisionFilter() {
 function renderContacts() {
   const t = I18N[state.lang];
   const query = state.search.trim().toLocaleLowerCase();
-  const offices = state.data ? state.data.offices : [];
+  const offices = state.data ? (state.data.offices || state.data.contacts || []) : [];
   const filtered = offices.filter(office => {
     if (state.supervision !== 'ALL' && getText(office.supervision) !== state.supervision) return false;
     const searchable = [
@@ -142,7 +147,7 @@ function renderContacts() {
       getLocalized(office, 'office_name'),
       office.supervision,
       office.focal_person,
-      office.email,
+      getEmails(office),
       office.phone
     ];
     return searchable.some(value => getText(value).toLocaleLowerCase().includes(query));
@@ -154,7 +159,7 @@ function renderContacts() {
           <td class="numeric">${index + 1}</td>
           <td>${escapeHtml(office.office_code || '—')}</td>
           <td>${escapeHtml(getLocalized(office, 'office_name') || '—')}</td>
-          <td>${escapeHtml(office.email || '—')}</td>
+          <td>${escapeHtml(getEmails(office) || '—')}</td>
           <td>${escapeHtml(office.phone || '—')}</td>
           <td>${escapeHtml(office.focal_person || '—')}</td>
         </tr>
@@ -194,10 +199,12 @@ async function init() {
     }
 
     const data = await response.json();
-    const validData = data && Array.isArray(data.offices) && data.offices.every(office =>
+    const records = data && (Array.isArray(data.offices) ? data.offices : data.contacts);
+    const validData = data && Array.isArray(records) && records.every(office =>
       office && typeof office === 'object' && !Array.isArray(office) &&
       ['office_code', 'office_name', 'supervision', 'email', 'phone', 'focal_person']
-        .every(key => Object.prototype.hasOwnProperty.call(office, key))
+        .every(key => Object.prototype.hasOwnProperty.call(office, key) ||
+          (key === 'email' && Array.isArray(office.emails)))
     );
     if (!validData) throw new Error('Contacts data has an invalid shape.');
 
