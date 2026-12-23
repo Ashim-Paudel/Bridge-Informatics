@@ -18,8 +18,14 @@
         </div>
       </div>
 
+      <nav class="nav-links topbar-nav" aria-label="मुख्य नेभिगेसन">
+        <a id="nav-dashboard" data-nav="dashboard" class="nav-link active" href="./index.html" aria-current="page">ड्यासबोर्ड</a>
+        <a id="nav-contacts" data-nav="contacts" class="nav-link" href="./contacts.html">सम्पर्क निर्देशिका</a>
+      </nav>
+
       <div class="controls">
         <div class="meta-pill">
+          <span class="sync-dot" aria-hidden="true"></span>
           <span id="lbl-updated">अन्तिम अद्यावधिक:</span>
           <strong id="last-updated">—</strong>
         </div>
@@ -49,6 +55,10 @@
         <option value="33701132">33701132 (रणनीतिक)</option>
       </select>
     </div>
+    <div class="filter-bar-summary" id="filter-bar-summary">
+      <span class="filter-summary-pill" id="filter-summary-text"></span>
+      <button id="btn-clear-all-filters" type="button" class="btn-outline btn-clear-all" hidden>सबै हटाउनुहोस्</button>
+    </div>
   </div>
 
   <main class="container main">
@@ -57,26 +67,46 @@
 
     <!-- Top KPIs -->
     <section class="kpi-grid">
-      <article class="card kpi-card">
-        <span class="label" id="lbl-total-contracts">कुल ठेक्का संख्या</span>
+      <article class="card kpi-card kpi-contracts">
+        <div class="kpi-head">
+          <span class="label" id="lbl-total-contracts">कुल ठेक्का संख्या</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </span>
+        </div>
         <strong class="value" id="kpi-total-contracts">0</strong>
         <span class="sub" id="kpi-contract-split">33701122: 0 | 33701132: 0</span>
       </article>
 
-      <article class="card kpi-card">
-        <span class="label" id="lbl-total-amount">कुल ठेक्का रकम</span>
+      <article class="card kpi-card kpi-amount">
+        <div class="kpi-head">
+          <span class="label" id="lbl-total-amount">कुल ठेक्का रकम</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+          </span>
+        </div>
         <strong class="value" id="kpi-total-amount">—</strong>
         <span class="sub" id="lbl-unit-1">रु. हजारमा</span>
       </article>
 
-      <article class="card kpi-card">
-        <span class="label" id="lbl-total-paid">कुल भुक्तानी</span>
+      <article class="card kpi-card kpi-paid">
+        <div class="kpi-head">
+          <span class="label" id="lbl-total-paid">कुल भुक्तानी</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </span>
+        </div>
         <strong class="value" id="kpi-total-paid">—</strong>
         <span class="sub" id="kpi-util-rate">प्रयोग दर: 0%</span>
       </article>
 
-      <article class="card kpi-card">
-        <span class="label" id="lbl-remaining">बाँकी दायित्व</span>
+      <article class="card kpi-card kpi-remaining">
+        <div class="kpi-head">
+          <span class="label" id="lbl-remaining">बाँकी दायित्व</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </span>
+        </div>
         <strong class="value" id="kpi-remaining">—</strong>
         <span class="sub" id="kpi-avg-max">औसत: — | अधिकतम: —</span>
       </article>
@@ -86,17 +116,28 @@
     <section class="card util-card">
       <div class="util-header">
         <span id="lbl-util-title">वित्तीय प्रगति (Financial Utilization)</span>
-        <strong id="util-percent-text">0%</strong>
+        <div class="util-stats">
+          <span id="util-breakdown" class="util-breakdown"></span>
+          <strong id="util-percent-text">0%</strong>
+        </div>
       </div>
       <div class="progress-track">
         <div class="progress-fill" id="util-bar" style="width: 0%"></div>
+        <div class="progress-ticks" aria-hidden="true">
+          <span style="left: 25%"></span>
+          <span style="left: 50%"></span>
+          <span style="left: 75%"></span>
+        </div>
       </div>
     </section>
 
     <!-- Comparison Charts -->
     <section class="chart-grid">
       <article class="card">
-        <h2 id="lbl-chart-status">ठेक्का अवस्था वितरण</h2>
+        <div class="chart-head">
+          <h2 id="lbl-chart-status">ठेक्का अवस्था वितरण</h2>
+          <span id="chart-status-total" class="chart-subtitle"></span>
+        </div>
         <div class="chart-wrap">
           <canvas id="chart-status"></canvas>
         </div>
@@ -133,7 +174,12 @@
             <option value="completing_fy">यस आ.व.मा सम्पन्न हुने</option>
             <option value="ongoing">निर्माणाधीन</option>
           </select>
+          <select id="filter-office-contracts" aria-label="कार्यालय">
+            <option value="ALL">सबै कार्यालय</option>
+          </select>
           <input id="project-search" type="search" placeholder="पुल, ठेक्का नं. वा कार्यालय खोज्नुहोस्..." />
+          <button id="btn-export-csv" type="button" class="btn-outline btn-export-csv">CSV निर्यात</button>
+          <button id="btn-reset-table-filters" type="button" class="btn-outline btn-reset-filters" hidden>फिल्टर रिसेट</button>
         </div>
       </div>
 
@@ -231,9 +277,7 @@
 
         <hr class="detail-divider" />
 
-        <table class="detail-table">
-          <tbody id="detail-table-body"></tbody>
-        </table>
+        <div id="detail-table-body" class="detail-sections"></div>
       </div>
     </section>
   </div>
@@ -241,8 +285,8 @@
   <footer class="footer">
     <div class="container">
       <nav class="nav-links footer-nav" aria-label="मुख्य नेभिगेसन">
-        <a id="nav-dashboard" class="nav-link active" href="./index.html" aria-current="page">ड्यासबोर्ड</a>
-        <a id="nav-contacts" class="nav-link" href="./contacts.html">सम्पर्क निर्देशिका</a>
+        <a data-nav="dashboard" class="nav-link active" href="./index.html" aria-current="page">ड्यासबोर्ड</a>
+        <a data-nav="contacts" class="nav-link" href="./contacts.html">सम्पर्क निर्देशिका</a>
       </nav>
       <p>सडक विभाग, पुल महाशाखा · चाकुपाट, ललितपुर</p>
     </div>

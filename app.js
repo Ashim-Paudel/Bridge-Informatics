@@ -1,13 +1,67 @@
 const PAGE_SIZE = 50;
 
-const STATUS_META = [
-  { key: 'completed', ne: 'सम्पन्न भएको', en: 'Completed', color: '#059669' },
-  { key: 'sick', ne: 'रुग्ण', en: 'Sick / Critical', color: '#dc2626' },
-  { key: 'broken', ne: 'ठेक्का तोडिएको', en: 'Contract Broken', color: '#c2410c' },
-  { key: 'pending_tender', ne: 'ठेक्का हुन बाँकी', en: 'Pending Tender', color: '#d97706' },
-  { key: 'completing_fy', ne: 'यस आ.व.मा सम्पन्न हुने', en: 'Completing This Fiscal Year', color: '#7c3aed' },
-  { key: 'ongoing', ne: 'निर्माणाधीन', en: 'Ongoing', color: '#0284c7' }
-];
+const STATUS_ORDER = ['completed', 'sick', 'broken', 'pending_tender', 'completing_fy', 'ongoing'];
+
+const STATUS_META = {
+  completed: {
+    key: 'completed',
+    ne: 'सम्पन्न भएको',
+    en: 'Completed',
+    color: '#059669',
+    bg: '#dcfce7',
+    text: '#166534'
+  },
+  sick: {
+    key: 'sick',
+    ne: 'रुग्ण',
+    en: 'Sick / Critical',
+    color: '#dc2626',
+    bg: '#fee2e2',
+    text: '#991b1b'
+  },
+  broken: {
+    key: 'broken',
+    ne: 'ठेक्का तोडिएको',
+    en: 'Contract Broken',
+    color: '#c2410c',
+    bg: '#ffedd5',
+    text: '#9a3412'
+  },
+  pending_tender: {
+    key: 'pending_tender',
+    ne: 'ठेक्का हुन बाँकी',
+    en: 'Pending Tender',
+    color: '#d97706',
+    bg: '#fef3c7',
+    text: '#92400e'
+  },
+  completing_fy: {
+    key: 'completing_fy',
+    ne: 'यस आ.व.मा सम्पन्न हुने',
+    en: 'Completing This Fiscal Year',
+    color: '#7c3aed',
+    bg: '#ede9fe',
+    text: '#5b21b6'
+  },
+  ongoing: {
+    key: 'ongoing',
+    ne: 'निर्माणाधीन',
+    en: 'Ongoing',
+    color: '#0284c7',
+    bg: '#e0f2fe',
+    text: '#075985'
+  }
+};
+
+function applyStatusPalette() {
+  const root = document.documentElement.style;
+  STATUS_ORDER.forEach(key => {
+    const meta = STATUS_META[key];
+    root.setProperty(`--status-${key}-color`, meta.color);
+    root.setProperty(`--status-${key}-bg`, meta.bg);
+    root.setProperty(`--status-${key}-text`, meta.text);
+  });
+}
 
 const I18N = {
   ne: {
@@ -23,6 +77,7 @@ const I18N = {
     unit: 'रु. हजारमा',
     utilTitle: 'वित्तीय प्रगति',
     chartStatus: 'ठेक्का अवस्था वितरण',
+    chartStatusTotal: 'कुल ठेक्का: {count}',
     chartCompare: 'स्थानीय (33701122) vs रणनीतिक (33701132)',
     projectsTitle: 'ठेक्का विवरण',
     viewAction: 'हेर्नुहोस्',
@@ -46,6 +101,14 @@ const I18N = {
     copyCertifiedLiability: 'प्रमाणित बिल दायित्व',
     allStatuses: 'सबै अवस्था',
     allSupervisions: 'सबै सुपरीवेक्षण',
+    allOffices: 'सबै कार्यालय',
+    officeLabel: 'कार्यालय',
+    resetFilters: 'फिल्टर रिसेट',
+    clearAllFilters: 'सबै हटाउनुहोस्',
+    exportCsv: 'CSV निर्यात',
+    detailSecParties: 'ठेक्का र पक्षहरू',
+    detailSecTimeline: 'समयरेखा र भौतिक विवरण',
+    detailSecFinancials: 'वित्तीय विवरण',
     filterCue: 'फिल्टर:',
     supervisionLabel: 'सुपरीवेक्षण',
     allBudgetHeads: 'सबै उप-शीर्षक',
@@ -74,6 +137,7 @@ const I18N = {
     unit: 'NPR (in Thousands)',
     utilTitle: 'Financial Utilization',
     chartStatus: 'Contract Status Distribution',
+    chartStatusTotal: 'Total Contracts: {count}',
     chartCompare: 'Local (33701122) vs Strategic (33701132)',
     projectsTitle: 'Contract Details',
     viewAction: 'View',
@@ -97,6 +161,14 @@ const I18N = {
     copyCertifiedLiability: 'Certified Bill Liability',
     allStatuses: 'All statuses',
     allSupervisions: 'All supervision offices',
+    allOffices: 'All Offices',
+    officeLabel: 'Office',
+    resetFilters: 'Reset Filters',
+    clearAllFilters: 'Clear all',
+    exportCsv: 'Export CSV',
+    detailSecParties: 'Contract & Parties',
+    detailSecTimeline: 'Timeline & Physical',
+    detailSecFinancials: 'Financials',
     filterCue: 'Filters:',
     supervisionLabel: 'Supervision',
     allBudgetHeads: 'All Sub-Heads',
@@ -115,11 +187,11 @@ const I18N = {
 };
 
 const CONTRACT_COLUMNS_22 = [
-  { key: 'contract_no', ne: 'ठेक्का नं.', en: 'Contract ID' },
-  { key: 'bridge_name', ne: 'पुलको नाम', en: 'Bridge Name' },
+  { key: 'contract_no', ne: 'ठेक्का नं.', en: 'Contract ID', sortable: true },
+  { key: 'bridge_name', ne: 'पुलको नाम', en: 'Bridge Name', sortable: true },
   { key: 'status', ne: 'अवस्था', en: 'Status' },
-  { key: 'contract_amount_k', ne: 'ठेक्का रकम (हजार)', en: 'Contract Amount (NPR 000)', numeric: true },
-  { key: 'progress', ne: 'प्रगति', en: 'Progress' }
+  { key: 'contract_amount_k', ne: 'ठेक्का रकम (हजार)', en: 'Contract Amount (NPR 000)', numeric: true, sortable: true },
+  { key: 'progress', ne: 'प्रगति', en: 'Progress', sortable: true }
 ];
 
 const CONTRACT_COLUMNS_32 = CONTRACT_COLUMNS_22;
@@ -183,6 +255,17 @@ const DETAIL_FIELD_ORDER = [
   'foundation_type'
 ];
 
+const DETAIL_SECTION_GROUPS = {
+  parties: new Set([
+    'contract_no', 'budget_head', 'bridge_name', 'contractor_name',
+    'supervision', 'office_code', 'office_name', 'component_no'
+  ]),
+  financials: new Set([
+    'estimated_cost_k', 'contract_amount_k', 'paid_amount_k',
+    'budget_2083_84_k', 'remaining_liability_k', 'certified_bill_liability_k'
+  ])
+};
+
 const DETAIL_CURRENCY_FIELDS = new Set([
   'estimated_cost_k', 'contract_amount_k', 'paid_amount_k', 'budget_2083_84_k',
   'remaining_liability_k', 'certified_bill_liability_k'
@@ -195,9 +278,11 @@ let state = {
   supervision: 'ALL',
   budgetHead: 'ALL',
   status: 'ALL',
+  officeFilter: 'ALL',
   projectSearch: '',
   activeTab: '33701122',
   pages: { '33701122': 1, '33701132': 1 },
+  sort: { key: null, dir: 'asc' },
   data: null,
   charts: { status: null, compare: null, detail: null },
   detailProject: null
@@ -278,8 +363,12 @@ function getStatusKey(project) {
 
 function getStatusLabel(project) {
   const statusKey = getStatusKey(project);
-  const status = STATUS_META.find(item => item.key === statusKey);
-  return getField(project, 'status_label') || (status && status[state.lang]) || getField(project, 'status') || '—';
+  const meta = STATUS_META[statusKey];
+  if (meta && meta[state.lang]) return meta[state.lang];
+  const fallback = state.lang === 'ne'
+    ? project && project.status_label_ne
+    : project && (project.status_label_en || project.status_label);
+  return fallback || getField(project, 'status') || statusKey || '—';
 }
 
 function getSupervisionNames() {
@@ -298,6 +387,41 @@ function getSupervisionNames() {
   }));
 }
 
+function getOfficeFilterKey(project) {
+  return String(getOfficeCode(project) || getFullOfficeName(project) || '');
+}
+
+function getOfficeFilterOptions() {
+  if (!state.data) return [];
+  const officeMap = new Map();
+  getSupervisedProjects()
+    .filter(project => project.budget_head === state.activeTab)
+    .forEach(project => {
+      const key = getOfficeFilterKey(project);
+      if (!key || officeMap.has(key)) return;
+      officeMap.set(key, getFullOfficeName(project) || key);
+    });
+  return [...officeMap.entries()]
+    .map(([value, label]) => ({ value, label }))
+    .sort((a, b) => a.label.localeCompare(b.label, state.lang === 'ne' ? 'ne' : 'en'));
+}
+
+function populateOfficeFilter() {
+  const officeSelect = document.getElementById('filter-office-contracts');
+  if (!officeSelect) return;
+  const t = I18N[state.lang];
+  const options = getOfficeFilterOptions();
+
+  officeSelect.innerHTML = `<option value="ALL">${escapeHtml(t.allOffices)}</option>` +
+    options.map(item =>
+      `<option value="${escapeHtml(item.value)}">${escapeHtml(item.label)}</option>`
+    ).join('');
+
+  const isValid = state.officeFilter === 'ALL' || options.some(item => item.value === state.officeFilter);
+  if (!isValid) state.officeFilter = 'ALL';
+  officeSelect.value = state.officeFilter;
+}
+
 function populateFilters() {
   const supervision = document.getElementById('filter-supervision');
   const status = document.getElementById('filter-status');
@@ -309,13 +433,15 @@ function populateFilters() {
     ).join('');
 
   status.innerHTML = `<option value="ALL">${escapeHtml(t.allStatuses)}</option>` +
-    STATUS_META.map(item =>
+    STATUS_ORDER.map(key => STATUS_META[key]).map(item =>
       `<option value="${item.key}">${escapeHtml(item[state.lang])}</option>`
     ).join('');
 
   supervision.value = state.supervision;
   status.value = state.status;
   populateBudgetHeadFilter();
+  populateOfficeFilter();
+  updateFilterActiveStates();
 }
 
 function populateBudgetHeadFilter() {
@@ -331,10 +457,19 @@ function populateBudgetHeadFilter() {
 }
 
 function updateFilterActiveStates() {
-  ['filter-supervision', 'filter-budget-head'].forEach(id => {
+  ['filter-supervision', 'filter-budget-head', 'filter-status', 'filter-office-contracts'].forEach(id => {
     const filter = document.getElementById(id);
-    filter.classList.toggle('is-active', filter.value !== 'ALL');
+    if (filter) filter.classList.toggle('is-active', filter.value !== 'ALL');
   });
+
+  const resetBtn = document.getElementById('btn-reset-table-filters');
+  if (resetBtn) {
+    const hasTableFilter =
+      state.officeFilter !== 'ALL' ||
+      state.status !== 'ALL' ||
+      state.projectSearch.trim() !== '';
+    resetBtn.hidden = !hasTableFilter;
+  }
 }
 
 function getSupervisedProjects() {
@@ -349,7 +484,7 @@ function aggregate() {
   const projects = supervisedProjects.filter(project =>
     state.budgetHead === 'ALL' || project.budget_head === state.budgetHead
   );
-  const status = Object.fromEntries(STATUS_META.map(item => [item.key, 0]));
+  const status = Object.fromEntries(STATUS_ORDER.map(key => [key, 0]));
   const byBudget = {
     '33701122': { count: 0, amount: 0, paid: 0 },
     '33701132': { count: 0, amount: 0, paid: 0 }
@@ -439,9 +574,20 @@ function renderContractTableHeaders() {
     document.getElementById(headId).innerHTML =
       `<th data-col="view" class="action-column">${escapeHtml(t.viewAction)}</th>` +
       `<th data-col="serial" class="serial-column">${escapeHtml(t.serialNumber)}</th>` +
-      columns.map(column =>
-        `<th data-col="${column.key}"${column.numeric ? ' class="numeric"' : ''}>${escapeHtml(column[state.lang])}</th>`
-      ).join('');
+      columns.map(column => {
+        if (!column.sortable) {
+          return `<th data-col="${column.key}"${column.numeric ? ' class="numeric"' : ''}>${escapeHtml(column[state.lang])}</th>`;
+        }
+        const isSorted = state.sort.key === column.key;
+        const ariaSort = isSorted ? (state.sort.dir === 'asc' ? 'ascending' : 'descending') : 'none';
+        const indicator = isSorted ? (state.sort.dir === 'asc' ? '▲' : '▼') : '⇅';
+        return `<th data-col="${column.key}" aria-sort="${ariaSort}"${column.numeric ? ' class="numeric"' : ''}>
+          <button type="button" class="th-sort-btn${isSorted ? ' is-sorted' : ''}" data-sort="${column.key}">
+            <span>${escapeHtml(column[state.lang])}</span>
+            <span class="sort-indicator" aria-hidden="true">${indicator}</span>
+          </button>
+        </th>`;
+      }).join('');
   });
 }
 
@@ -467,12 +613,61 @@ function renderProgressCell(project) {
 }
 
 function renderStatusTiles(agg) {
-  document.getElementById('status-tiles').innerHTML = STATUS_META.map(item => `
-    <div class="status-tile" style="border-left-color:${item.color}">
-      <span class="s-label">${escapeHtml(item[state.lang])}</span>
-      <span class="s-val">${fmtNum(agg.status[item.key])}</span>
-    </div>
-  `).join('');
+  const total = agg.count || 0;
+  document.getElementById('status-tiles').innerHTML = STATUS_ORDER.map(key => {
+    const item = STATUS_META[key];
+    const count = agg.status[key] || 0;
+    const share = total > 0 ? (count / total) * 100 : 0;
+    const pctText = `${share.toFixed(1)}%`;
+    const isActive = state.status === key;
+    return `
+      <button
+        type="button"
+        class="status-tile${isActive ? ' is-active' : ''}"
+        data-status="${key}"
+        aria-pressed="${isActive}"
+        style="--tile-color:${item.color};--tile-bg:${item.bg};--tile-text:${item.text}"
+      >
+        <span class="s-label">${escapeHtml(item[state.lang])}</span>
+        <span class="s-val-row">
+          <span class="s-val">${fmtNum(count)}</span>
+          <span class="s-pct">${escapeHtml(pctText)}</span>
+        </span>
+        <span class="s-bar" aria-hidden="true">
+          <span class="s-bar-fill" style="width:${share.toFixed(1)}%"></span>
+        </span>
+      </button>
+    `;
+  }).join('');
+}
+
+function renderFilterBarSummary(agg) {
+  const summaryEl = document.getElementById('filter-summary-text');
+  const clearBtn = document.getElementById('btn-clear-all-filters');
+  if (!summaryEl || !clearBtn) return;
+
+  const t = I18N[state.lang];
+  const parts = [];
+  if (state.supervision !== 'ALL') {
+    const supMatch = getSupervisionNames().find(item => item.value === state.supervision);
+    parts.push(supMatch ? supMatch.label : state.supervision);
+  }
+  if (state.budgetHead !== 'ALL') {
+    parts.push(state.budgetHead);
+  }
+  if (state.status !== 'ALL' && STATUS_META[state.status]) {
+    parts.push(STATUS_META[state.status][state.lang]);
+  }
+
+  const scopedCount = state.status !== 'ALL' ? (agg.status[state.status] || 0) : agg.count;
+  parts.push(`${fmtNum(scopedCount)} ${t.count}`);
+
+  summaryEl.textContent = parts.join(' · ');
+  clearBtn.textContent = t.clearAllFilters;
+  clearBtn.hidden =
+    state.supervision === 'ALL' &&
+    state.budgetHead === 'ALL' &&
+    state.status === 'ALL';
 }
 
 function renderKpis(agg) {
@@ -489,49 +684,120 @@ function renderKpis(agg) {
     .replace('{avg}', fmtNum(agg.count ? agg.totalAmount / agg.count : 0))
     .replace('{max}', fmtNum(agg.maxContract));
   document.getElementById('util-percent-text').textContent = `${agg.utilPct.toFixed(1)}%`;
+  const utilBreakdown = document.getElementById('util-breakdown');
+  if (utilBreakdown) {
+    utilBreakdown.textContent = `${fmtCompact(agg.totalPaid)} / ${fmtCompact(agg.totalAmount)}`;
+  }
   document.getElementById('util-bar').style.width = `${utilization.toFixed(1)}%`;
 }
 
 function renderCharts(agg) {
   const statusCanvas = document.getElementById('chart-status');
   const compareCanvas = document.getElementById('chart-compare');
+  const t = I18N[state.lang];
+  const statusTotalEl = document.getElementById('chart-status-total');
+  if (statusTotalEl) {
+    statusTotalEl.textContent = t.chartStatusTotal.replace('{count}', fmtNum(agg.count));
+  }
+
   if (typeof Chart === 'undefined') {
     console.error(new Error('Chart.js is unavailable; dashboard charts could not be rendered.'));
     return;
   }
 
+  Chart.defaults.font.family = '"Noto Sans Devanagari", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif';
+  Chart.defaults.color = '#64748b';
+  Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.22)';
+
   if (state.charts.status) state.charts.status.destroy();
   if (state.charts.compare) state.charts.compare.destroy();
 
-  const t = I18N[state.lang];
-  const isNarrow = window.innerWidth <= 600;
+  const statusItems = STATUS_ORDER.map(key => STATUS_META[key]);
+  const statusCounts = statusItems.map(item => agg.status[item.key] || 0);
+  const totalContracts = statusCounts.reduce((sum, count) => sum + count, 0);
+
+  const statusValueLabelsPlugin = {
+    id: 'statusValueLabels',
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      const meta = chart.getDatasetMeta(0);
+      if (!meta || !meta.data) return;
+
+      ctx.save();
+      ctx.font = '600 11px "Segoe UI", system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = '#334155';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+
+      meta.data.forEach((bar, index) => {
+        const count = statusCounts[index] || 0;
+        const pct = totalContracts > 0 ? ((count / totalContracts) * 100).toFixed(1) : '0.0';
+        const label = `${fmtNum(count)} (${pct}%)`;
+        ctx.fillText(label, bar.x + 6, bar.y);
+      });
+      ctx.restore();
+    }
+  };
 
   state.charts.status = new Chart(statusCanvas, {
-    type: 'doughnut',
+    type: 'bar',
     data: {
-      labels: STATUS_META.map(item => item[state.lang]),
+      labels: statusItems.map(item => item[state.lang]),
       datasets: [{
-        data: STATUS_META.map(item => agg.status[item.key]),
-        backgroundColor: STATUS_META.map(item => item.color),
-        borderColor: '#ffffff',
-        borderWidth: 2
+        data: statusCounts,
+        backgroundColor: statusItems.map(item => item.color),
+        borderRadius: 4,
+        barThickness: 'flex',
+        maxBarThickness: 22
       }]
     },
+    plugins: [statusValueLabelsPlugin],
     options: {
+      indexAxis: 'y',
       responsive: true,
       maintainAspectRatio: false,
-      cutout: '58%',
-      plugins: {
-        legend: {
-          position: isNarrow ? 'bottom' : 'right',
-          labels: { boxWidth: 10, padding: 10 }
+      onHover(event, elements) {
+        if (event && event.native && event.native.target) {
+          event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+        }
+      },
+      onClick(_event, elements) {
+        if (!elements || !elements.length) return;
+        const clickedKey = STATUS_ORDER[elements[0].index];
+        if (!clickedKey) return;
+        state.status = state.status === clickedKey ? 'ALL' : clickedKey;
+        resetPages();
+        if (state.data) render();
+      },
+      layout: {
+        padding: { right: 92 }
+      },
+      scales: {
+        x: {
+          beginAtZero: true,
+          border: { dash: [3, 3] },
+          ticks: {
+            color: '#64748b',
+            precision: 0,
+            callback: value => fmtNum(value)
+          },
+          grid: {
+            color: 'rgba(148, 163, 184, 0.25)'
+          }
         },
+        y: {
+          grid: { display: false },
+          ticks: { color: '#475569', autoSkip: false }
+        }
+      },
+      plugins: {
+        legend: { display: false },
         tooltip: {
           callbacks: {
             label: ctx => {
-              const total = ctx.dataset.data.reduce((a, b) => a + b, 0) || 1;
-              const pct = ((ctx.parsed / total) * 100).toFixed(1);
-              return `${ctx.label}: ${fmtNum(ctx.parsed)} (${pct}%)`;
+              const count = Number(ctx.parsed.x || 0);
+              const pct = totalContracts > 0 ? ((count / totalContracts) * 100).toFixed(1) : '0.0';
+              return `${ctx.label}: ${fmtNum(count)} (${pct}%)`;
             }
           }
         }
@@ -562,11 +828,30 @@ function renderCharts(agg) {
       responsive: true,
       maintainAspectRatio: false,
       scales: {
-        y: { beginAtZero: true, ticks: { callback: value => fmtCompact(value) } }
+        x: {
+          grid: { display: false },
+          ticks: { color: '#475569' }
+        },
+        y: {
+          beginAtZero: true,
+          border: { dash: [3, 3] },
+          grid: { color: 'rgba(148, 163, 184, 0.25)' },
+          ticks: { color: '#64748b', callback: value => fmtCompact(value) }
+        }
       },
       plugins: {
         legend: { position: 'bottom', labels: { boxWidth: 10, padding: 10 } },
-        tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmtCurrency(ctx.parsed.y)}` } }
+        tooltip: {
+          callbacks: {
+            label: ctx => `${ctx.dataset.label}: ${fmtCurrency(ctx.parsed.y)}`,
+            afterBody: items => {
+              if (!items || !items.length) return '';
+              const budgetKey = items[0].dataIndex === 0 ? '33701122' : '33701132';
+              const count = agg.compareByBudget[budgetKey] ? agg.compareByBudget[budgetKey].count : 0;
+              return `${t.totalContracts}: ${fmtNum(count)}`;
+            }
+          }
+        }
       }
     }
   });
@@ -581,13 +866,87 @@ function matchesProjectSearch(project, query) {
   return searchable.some(key => String(getField(project, key) || '').toLocaleLowerCase().includes(query));
 }
 
+function sortProjects(projects) {
+  if (!state.sort.key) return projects;
+  const { key, dir } = state.sort;
+  const factor = dir === 'asc' ? 1 : -1;
+  const locale = state.lang === 'ne' ? 'ne' : 'en';
+
+  return [...projects].sort((a, b) => {
+    if (key === 'contract_amount_k') {
+      return (Number(a.contract_amount_k || 0) - Number(b.contract_amount_k || 0)) * factor;
+    }
+    if (key === 'progress') {
+      const physDiff = getClampedProgress(a.physical_progress_pct) - getClampedProgress(b.physical_progress_pct);
+      if (physDiff !== 0) return physDiff * factor;
+      return (getClampedProgress(a.financial_progress_pct) - getClampedProgress(b.financial_progress_pct)) * factor;
+    }
+    const aVal = String(getField(a, key) || '');
+    const bVal = String(getField(b, key) || '');
+    return aVal.localeCompare(bVal, locale, { numeric: true, sensitivity: 'base' }) * factor;
+  });
+}
+
 function getFilteredProjects(budgetHead) {
   const query = state.projectSearch.trim().toLocaleLowerCase();
-  return getSupervisedProjects().filter(project =>
+  const filtered = getSupervisedProjects().filter(project =>
     project.budget_head === budgetHead &&
     (state.status === 'ALL' || getStatusKey(project) === state.status) &&
+    (state.officeFilter === 'ALL' || getOfficeFilterKey(project) === state.officeFilter) &&
     matchesProjectSearch(project, query)
   );
+  return sortProjects(filtered);
+}
+
+function escapeCsvCell(value) {
+  const str = String(value ?? '');
+  return /[",\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+}
+
+function exportFilteredCsv() {
+  if (!state.data) return;
+  const t = I18N[state.lang];
+  const rows = getFilteredProjects(state.activeTab);
+  const headers = [
+    t.serialNumber,
+    fieldLabel('contract_no'),
+    fieldLabel('bridge_name'),
+    fieldLabel('status'),
+    fieldLabel('office_name'),
+    fieldLabel('supervision'),
+    fieldLabel('contract_amount_k'),
+    fieldLabel('paid_amount_k'),
+    fieldLabel('remaining_liability_k'),
+    fieldLabel('physical_progress_pct'),
+    fieldLabel('financial_progress_pct')
+  ];
+
+  const lines = [headers.map(escapeCsvCell).join(',')];
+  rows.forEach((project, idx) => {
+    lines.push([
+      idx + 1,
+      getField(project, 'contract_no') || '',
+      getField(project, 'bridge_name') || '',
+      getStatusLabel(project),
+      getFullOfficeName(project),
+      getOfficeSupervision(project),
+      project.contract_amount_k ?? '',
+      project.paid_amount_k ?? '',
+      project.remaining_liability_k ?? '',
+      getClampedProgress(project.physical_progress_pct),
+      getClampedProgress(project.financial_progress_pct)
+    ].map(escapeCsvCell).join(','));
+  });
+
+  const blob = new Blob([`\uFEFF${lines.join('\r\n')}`], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `bridge-contracts-${state.activeTab}-${state.lang}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }
 
 function renderPagination(budgetHead, total, page, paginationId) {
@@ -642,7 +1001,7 @@ function renderContractTable(budgetHead, columns, bodyId, paginationId) {
           }
           const value = getColumnValue(project, column);
           if (column.key === 'status') {
-            const badgeClass = STATUS_META.some(item => item.key === statusKey) ? ` b-${statusKey}` : '';
+            const badgeClass = STATUS_META[statusKey] ? ` b-${statusKey}` : '';
             const displayValue = value === undefined || value === null || value === '' ? '—' : value;
             return `<td data-col="status" title="${escapeHtml(displayValue)}"><span class="badge${badgeClass}">${escapeHtml(displayValue)}</span></td>`;
           }
@@ -686,8 +1045,12 @@ function renderLabels() {
   document.getElementById('filter-budget-head-label').textContent = t.budgetHeadLabel;
   document.getElementById('site-title').textContent = t.siteTitle;
   document.getElementById('site-subtitle').textContent = t.siteSubtitle;
-  document.getElementById('nav-dashboard').textContent = t.navDashboard;
-  document.getElementById('nav-contacts').textContent = t.navContacts;
+  document.querySelectorAll('[data-nav="dashboard"]').forEach(el => {
+    el.textContent = t.navDashboard;
+  });
+  document.querySelectorAll('[data-nav="contacts"]').forEach(el => {
+    el.textContent = t.navContacts;
+  });
   document.getElementById('lbl-updated').textContent = t.updated;
   document.getElementById('lbl-total-contracts').textContent = t.totalContracts;
   document.getElementById('lbl-total-amount').textContent = t.totalAmount;
@@ -707,6 +1070,9 @@ function renderLabels() {
   document.getElementById('filter-status').setAttribute('aria-label', state.lang === 'ne' ? 'ठेक्काको अवस्था' : 'Contract status');
   document.getElementById('filter-supervision').setAttribute('aria-label', t.supervisionLabel);
   document.getElementById('filter-budget-head').setAttribute('aria-label', t.budgetHeadLabel);
+  document.getElementById('filter-office-contracts').setAttribute('aria-label', t.officeLabel);
+  document.getElementById('btn-export-csv').textContent = t.exportCsv;
+  document.getElementById('btn-reset-table-filters').textContent = t.resetFilters;
   document.getElementById('project-search').placeholder = t.searchProjects;
   document.getElementById('detail-close').setAttribute('aria-label', t.close);
 
@@ -721,6 +1087,7 @@ function render() {
   renderLabels();
   populateFilters();
   const agg = aggregate();
+  renderFilterBarSummary(agg);
   renderStatusTiles(agg);
   renderKpis(agg);
   renderCharts(agg);
@@ -746,6 +1113,8 @@ function clearDashboard() {
     document.getElementById(id).textContent = '—';
   });
   document.getElementById('kpi-contract-split').textContent = '—';
+  const utilBreakdown = document.getElementById('util-breakdown');
+  if (utilBreakdown) utilBreakdown.textContent = '—';
   document.getElementById('util-bar').style.width = '0%';
   Object.keys(state.charts).forEach(key => {
     if (state.charts[key]) state.charts[key].destroy();
@@ -789,7 +1158,7 @@ function destroyDetailChart() {
 
 function renderDetailContents(project) {
   const statusKey = getStatusKey(project);
-  const status = STATUS_META.find(item => item.key === statusKey);
+  const status = STATUS_META[statusKey];
   const badge = document.getElementById('detail-status-badge');
   badge.className = `badge detail-badge-lg${status ? ` b-${statusKey}` : ''}`;
   badge.textContent = getStatusLabel(project);
@@ -810,13 +1179,39 @@ function renderDetailContents(project) {
   document.getElementById('detail-financial-value').textContent = fmtPercent(financialProgress);
   document.getElementById('detail-physical-bar').style.width = `${physicalProgress}%`;
   document.getElementById('detail-financial-bar').style.width = `${financialProgress}%`;
-  document.getElementById('detail-copy-feedback').textContent = '';
+  const copyFeedback = document.getElementById('detail-copy-feedback');
+  copyFeedback.textContent = '';
+  copyFeedback.classList.remove('is-error');
 
-  document.getElementById('detail-table-body').innerHTML = getDetailKeys(project).map(key => `
-    <tr>
-      <th scope="row">${escapeHtml(fieldLabel(key))}</th>
-      <td>${escapeHtml(getDetailDisplayValue(project, key))}</td>
-    </tr>
+  const t = I18N[state.lang];
+  const allKeys = getDetailKeys(project);
+  const sections = [
+    {
+      title: t.detailSecParties,
+      keys: allKeys.filter(key => DETAIL_SECTION_GROUPS.parties.has(key))
+    },
+    {
+      title: t.detailSecTimeline,
+      keys: allKeys.filter(key => !DETAIL_SECTION_GROUPS.parties.has(key) && !DETAIL_SECTION_GROUPS.financials.has(key))
+    },
+    {
+      title: t.detailSecFinancials,
+      keys: allKeys.filter(key => DETAIL_SECTION_GROUPS.financials.has(key))
+    }
+  ].filter(section => section.keys.length > 0);
+
+  document.getElementById('detail-table-body').innerHTML = sections.map(section => `
+    <section class="detail-section-card">
+      <h3 class="detail-section-title">${escapeHtml(section.title)}</h3>
+      <div class="detail-kv-grid">
+        ${section.keys.map(key => `
+          <div class="detail-kv-item">
+            <span class="detail-kv-label">${escapeHtml(fieldLabel(key))}</span>
+            <span class="detail-kv-value">${escapeHtml(getDetailDisplayValue(project, key))}</span>
+          </div>
+        `).join('')}
+      </div>
+    </section>
   `).join('');
 
   if (typeof Chart === 'undefined') {
@@ -898,15 +1293,18 @@ async function copyDetailSummary() {
     `${t.copyCertifiedLiability}: ${fmtCurrency(getField(project, 'certified_bill_liability_k'))}`
   ].join('\n');
 
+  const feedbackEl = document.getElementById('detail-copy-feedback');
   try {
     if (!navigator.clipboard || !navigator.clipboard.writeText) {
       throw new Error('Clipboard access is unavailable in this browser context.');
     }
     await navigator.clipboard.writeText(summary);
-    document.getElementById('detail-copy-feedback').textContent = t.copySuccess;
+    feedbackEl.classList.remove('is-error');
+    feedbackEl.textContent = `✓ ${t.copySuccess}`;
   } catch (error) {
     console.error('Unable to copy contract summary.', error);
-    document.getElementById('detail-copy-feedback').textContent = t.copyError;
+    feedbackEl.classList.add('is-error');
+    feedbackEl.textContent = t.copyError;
   }
 }
 
@@ -916,6 +1314,24 @@ function resetPages() {
 }
 
 function bindEvents() {
+  document.getElementById('status-tiles').addEventListener('click', event => {
+    const tile = event.target.closest('.status-tile[data-status]');
+    if (!tile) return;
+    const clicked = tile.dataset.status;
+    state.status = state.status === clicked ? 'ALL' : clicked;
+    resetPages();
+    if (state.data) render();
+  });
+  document.getElementById('btn-clear-all-filters').addEventListener('click', () => {
+    state.supervision = 'ALL';
+    state.budgetHead = 'ALL';
+    state.status = 'ALL';
+    state.officeFilter = 'ALL';
+    state.projectSearch = '';
+    document.getElementById('project-search').value = '';
+    resetPages();
+    if (state.data) render();
+  });
   document.getElementById('filter-supervision').addEventListener('change', event => {
     state.supervision = event.target.value;
     updateFilterActiveStates();
@@ -931,13 +1347,34 @@ function bindEvents() {
   });
   document.getElementById('filter-status').addEventListener('change', event => {
     state.status = event.target.value;
+    updateFilterActiveStates();
     resetPages();
     if (state.data) render();
   });
-  document.getElementById('project-search').addEventListener('input', event => {
-    state.projectSearch = event.target.value;
+  document.getElementById('filter-office-contracts').addEventListener('change', event => {
+    state.officeFilter = event.target.value;
+    updateFilterActiveStates();
     resetPages();
     if (state.data) renderContractTables();
+  });
+  document.getElementById('project-search').addEventListener('input', event => {
+    state.projectSearch = event.target.value;
+    updateFilterActiveStates();
+    resetPages();
+    if (state.data) renderContractTables();
+  });
+  document.getElementById('btn-reset-table-filters').addEventListener('click', () => {
+    state.officeFilter = 'ALL';
+    state.status = 'ALL';
+    state.projectSearch = '';
+    document.getElementById('project-search').value = '';
+    resetPages();
+    if (state.data) {
+      populateFilters();
+      renderContractTables();
+    } else {
+      updateFilterActiveStates();
+    }
   });
   document.getElementById('lang-toggle').addEventListener('click', () => {
     state.lang = state.lang === 'ne' ? 'en' : 'ne';
@@ -947,6 +1384,8 @@ function bindEvents() {
   document.querySelectorAll('.tab-btn[data-tab]').forEach(button => {
     button.addEventListener('click', () => {
       state.activeTab = button.dataset.tab;
+      populateOfficeFilter();
+      updateFilterActiveStates();
       renderContractTables();
     });
   });
@@ -959,6 +1398,26 @@ function bindEvents() {
       renderContractTables();
     });
   });
+  ['head-22', 'head-32'].forEach(id => {
+    document.getElementById(id).addEventListener('click', event => {
+      const sortBtn = event.target.closest('button.th-sort-btn[data-sort]');
+      if (!sortBtn) return;
+      const key = sortBtn.dataset.sort;
+      if (state.sort.key === key) {
+        if (state.sort.dir === 'asc') state.sort.dir = 'desc';
+        else {
+          state.sort.key = null;
+          state.sort.dir = 'asc';
+        }
+      } else {
+        state.sort.key = key;
+        state.sort.dir = 'asc';
+      }
+      resetPages();
+      if (state.data) renderContractTables();
+    });
+  });
+  document.getElementById('btn-export-csv').addEventListener('click', exportFilteredCsv);
   ['body-22', 'body-32'].forEach(id => {
     document.getElementById(id).addEventListener('click', event => {
       const row = event.target.closest('tr[data-idx]');
@@ -983,8 +1442,12 @@ function renderLabelsWithoutData() {
   document.getElementById('filter-budget-head-label').textContent = t.budgetHeadLabel;
   document.getElementById('site-title').textContent = t.siteTitle;
   document.getElementById('site-subtitle').textContent = t.siteSubtitle;
-  document.getElementById('nav-dashboard').textContent = t.navDashboard;
-  document.getElementById('nav-contacts').textContent = t.navContacts;
+  document.querySelectorAll('[data-nav="dashboard"]').forEach(el => {
+    el.textContent = t.navDashboard;
+  });
+  document.querySelectorAll('[data-nav="contacts"]').forEach(el => {
+    el.textContent = t.navContacts;
+  });
   document.getElementById('lbl-updated').textContent = t.updated;
   document.getElementById('lbl-total-contracts').textContent = t.totalContracts;
   document.getElementById('lbl-total-amount').textContent = t.totalAmount;
@@ -1003,12 +1466,22 @@ function renderLabelsWithoutData() {
   document.getElementById('lang-toggle').textContent = t.toggle;
   document.getElementById('filter-supervision').setAttribute('aria-label', t.supervisionLabel);
   document.getElementById('filter-budget-head').setAttribute('aria-label', t.budgetHeadLabel);
+  document.getElementById('filter-office-contracts').setAttribute('aria-label', t.officeLabel);
+  document.getElementById('btn-export-csv').textContent = t.exportCsv;
+  document.getElementById('btn-reset-table-filters').textContent = t.resetFilters;
   document.getElementById('project-search').placeholder = t.searchProjects;
   document.getElementById('detail-close').setAttribute('aria-label', t.close);
+  const statusTotalEl = document.getElementById('chart-status-total');
+  if (statusTotalEl) {
+    statusTotalEl.textContent = t.chartStatusTotal.replace('{count}', '0');
+  }
   populateBudgetHeadFilter();
+  populateOfficeFilter();
+  updateFilterActiveStates();
 }
 
 async function init() {
+  applyStatusPalette();
   bindEvents();
 
   try {

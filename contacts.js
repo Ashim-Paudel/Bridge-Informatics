@@ -88,8 +88,12 @@ function renderLabels() {
   document.title = t.pageTitle;
   document.getElementById('site-title').textContent = t.siteTitle;
   document.getElementById('site-subtitle').textContent = t.siteSubtitle;
-  document.getElementById('nav-dashboard').textContent = t.navDashboard;
-  document.getElementById('nav-contacts').textContent = t.navContacts;
+  document.querySelectorAll('[data-nav="dashboard"]').forEach(el => {
+    el.textContent = t.navDashboard;
+  });
+  document.querySelectorAll('[data-nav="contacts"]').forEach(el => {
+    el.textContent = t.navContacts;
+  });
   document.querySelector('.nav-links').setAttribute('aria-label', t.navLabel);
   document.getElementById('lbl-updated').textContent = t.updated;
   document.getElementById('filter-cue').textContent = t.filterCue;
