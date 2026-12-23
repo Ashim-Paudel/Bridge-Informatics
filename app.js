@@ -1,6 +1,6 @@
 const PAGE_SIZE = 50;
 
-const STATUS_ORDER = ['completed', 'sick', 'broken', 'pending_tender', 'completing_fy', 'ongoing'];
+const STATUS_ORDER = ['completed', 'sick', 'broken', 'pending_tender', 'completing_fy', 'ongoing', 'status_not_updated'];
 
 const STATUS_META = {
   completed: {
@@ -43,13 +43,21 @@ const STATUS_META = {
     bg: '#ede9fe',
     text: '#5b21b6'
   },
-  ongoing: {
+ongoing: {
     key: 'ongoing',
     ne: 'निर्माणाधीन',
     en: 'Ongoing',
     color: '#0284c7',
     bg: '#e0f2fe',
     text: '#075985'
+  },
+  status_not_updated: {
+    key: 'status_not_updated',
+    ne: 'स्थिति अद्यावधिक नभएको',
+    en: 'Status Not Updated',
+    color: '#64748b',
+    bg: '#f1f5f9',
+    text: '#334155'
   }
 };
 
@@ -241,7 +249,8 @@ const STATUS_DETAIL_FIELDS = {
   broken: ['broken_date'],
   pending_tender: ['tender_expected_date'],
   completing_fy: ['fy_completion_expected_date'],
-  ongoing: ['ongoing_remarks']
+  ongoing: ['ongoing_remarks'],
+  status_not_updated: ['remarks']
 };
 
 const DETAIL_FIELD_ORDER = [

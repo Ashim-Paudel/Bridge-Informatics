@@ -333,7 +333,7 @@ input[type="search"]:focus-visible {
 
 .status-grid {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -431,6 +431,10 @@ input[type="search"]:focus-visible {
   background: var(--tile-color, var(--primary));
   transition: width 0.25s ease;
 }
+
+/* .status-tile[data-status="status_not_updated"] {
+  border-style: dashed;
+} */
 
 .kpi-grid {
   display: grid;
@@ -839,7 +843,12 @@ tbody tr:hover { background: #f9fafb; }
 .b-pending_tender { background: var(--status-pending_tender-bg, #fef3c7); color: var(--status-pending_tender-text, #92400e); }
 .b-completing_fy { background: var(--status-completing_fy-bg, #ede9fe); color: var(--status-completing_fy-text, #5b21b6); }
 .b-ongoing { background: var(--status-ongoing-bg, #e0f2fe); color: var(--status-ongoing-text, #075985); }
-
+.b-ongoing { background: var(--status-ongoing-bg, #e0f2fe); color: var(--status-ongoing-text, #075985); }
+.b-status_not_updated {
+  background: var(--status-status_not_updated-bg, #f1f5f9);
+  color: var(--status-status_not_updated-text, #334155);
+  border: 1px dashed #94a3b8;
+}
 .pagination {
   display: flex;
   flex-wrap: wrap;
