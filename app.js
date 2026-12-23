@@ -37,7 +37,7 @@ const STATUS_META = {
   },
   completing_fy: {
     key: 'completing_fy',
-    ne: 'यस आ.व.मा सम्पन्न हुने',
+    ne: 'यसै आ.व.मा सम्पन्न हुने',
     en: 'Completing This Fiscal Year',
     color: '#7c3aed',
     bg: '#ede9fe',
@@ -231,7 +231,7 @@ const DETAIL_FIELD_LABELS = {
   sick_reason: { ne: 'रुग्ण हुनुको कारण', en: 'Reason for Critical Status' },
   broken_date: { ne: 'ठेक्का तोडिएको मिति', en: 'Contract Broken Date' },
   tender_expected_date: { ne: 'ठेक्का हुने अपेक्षित मिति', en: 'Expected Tender Date' },
-  fy_completion_expected_date: { ne: 'यस आ.व.मा सम्पन्न हुने अपेक्षित मिति', en: 'Expected Completion Date This Fiscal Year' },
+  fy_completion_expected_date: { ne: 'यसै आ.व.मा सम्पन्न हुने अपेक्षित मिति', en: 'Expected Completion Date This Fiscal Year' },
   ongoing_remarks: { ne: 'निर्माणाधीन विवरण', en: 'Ongoing Remarks' }
 };
 
