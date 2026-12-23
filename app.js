@@ -43,7 +43,7 @@ const STATUS_META = {
     bg: '#ede9fe',
     text: '#5b21b6'
   },
-ongoing: {
+  ongoing: {
     key: 'ongoing',
     ne: 'निर्माणाधीन',
     en: 'Ongoing',
@@ -323,6 +323,10 @@ function getOfficeSupervision(project) {
   return getField(project, 'supervision') || getField(getOfficeRecord(project), 'supervision') || '';
 }
 
+function getOfficeSelectEl() {
+  return document.getElementById('filter-office') || document.getElementById('filter-office-contracts');
+}
+
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;',
@@ -402,22 +406,35 @@ function getOfficeFilterKey(project) {
 
 function getOfficeFilterOptions() {
   if (!state.data) return [];
+  const selectedSup = String(state.supervision || 'ALL').trim();
   const officeMap = new Map();
-  getSupervisedProjects()
-    .filter(project => project.budget_head === state.activeTab)
-    .forEach(project => {
-      const key = getOfficeFilterKey(project);
-      if (!key || officeMap.has(key)) return;
-      officeMap.set(key, getFullOfficeName(project) || key);
-    });
+
+  // Primary source: offices belonging to the selected supervision
+  (state.data.offices || []).forEach(office => {
+    const sup = String(office.supervision || '').trim();
+    if (selectedSup !== 'ALL' && sup !== selectedSup) return;
+    const key = String(office.office_code || office.office_name || '').trim();
+    if (!key || officeMap.has(key)) return;
+    const label = getField(office, 'office_name') || office.office_name || key;
+    officeMap.set(key, label);
+  });
+
+  // Fallback: include any office referenced by contracts under the selected supervision
+  getSupervisedProjects().forEach(project => {
+    const key = getOfficeFilterKey(project);
+    if (!key || officeMap.has(key)) return;
+    officeMap.set(key, getFullOfficeName(project) || key);
+  });
+
   return [...officeMap.entries()]
     .map(([value, label]) => ({ value, label }))
     .sort((a, b) => a.label.localeCompare(b.label, state.lang === 'ne' ? 'ne' : 'en'));
 }
 
 function populateOfficeFilter() {
-  const officeSelect = document.getElementById('filter-office-contracts');
+  const officeSelect = getOfficeSelectEl();
   if (!officeSelect) return;
+
   const t = I18N[state.lang];
   const options = getOfficeFilterOptions();
 
@@ -426,9 +443,11 @@ function populateOfficeFilter() {
       `<option value="${escapeHtml(item.value)}">${escapeHtml(item.label)}</option>`
     ).join('');
 
+  // Fallback: clear stale office selection if it does not belong to the active supervision
   const isValid = state.officeFilter === 'ALL' || options.some(item => item.value === state.officeFilter);
   if (!isValid) state.officeFilter = 'ALL';
   officeSelect.value = state.officeFilter;
+  officeSelect.disabled = state.supervision !== 'ALL' && options.length === 0;
 }
 
 function populateFilters() {
@@ -441,13 +460,15 @@ function populateFilters() {
       `<option value="${escapeHtml(item.value)}">${escapeHtml(item.label)}</option>`
     ).join('');
 
-  status.innerHTML = `<option value="ALL">${escapeHtml(t.allStatuses)}</option>` +
-    STATUS_ORDER.map(key => STATUS_META[key]).map(item =>
-      `<option value="${item.key}">${escapeHtml(item[state.lang])}</option>`
-    ).join('');
+  if (status) {
+    status.innerHTML = `<option value="ALL">${escapeHtml(t.allStatuses)}</option>` +
+      STATUS_ORDER.map(key => STATUS_META[key]).map(item =>
+        `<option value="${item.key}">${escapeHtml(item[state.lang])}</option>`
+      ).join('');
+    status.value = state.status;
+  }
 
   supervision.value = state.supervision;
-  status.value = state.status;
   populateBudgetHeadFilter();
   populateOfficeFilter();
   updateFilterActiveStates();
@@ -466,7 +487,7 @@ function populateBudgetHeadFilter() {
 }
 
 function updateFilterActiveStates() {
-  ['filter-supervision', 'filter-budget-head', 'filter-status', 'filter-office-contracts'].forEach(id => {
+  ['filter-supervision', 'filter-office', 'filter-office-contracts', 'filter-budget-head', 'filter-status'].forEach(id => {
     const filter = document.getElementById(id);
     if (filter) filter.classList.toggle('is-active', filter.value !== 'ALL');
   });
@@ -483,14 +504,23 @@ function updateFilterActiveStates() {
 
 function getSupervisedProjects() {
   const projects = Array.isArray(state.data.contracts) ? state.data.contracts : [];
-  return projects.filter(project =>
-    state.supervision === 'ALL' || project.supervision === state.supervision
-  );
+  const selectedSup = String(state.supervision || 'ALL').trim();
+  return projects.filter(project => {
+    if (selectedSup === 'ALL') return true;
+    const sup = String(getOfficeSupervision(project) || project.supervision || '').trim();
+    return sup === selectedSup;
+  });
+}
+
+function getOfficeScopedProjects() {
+  if (state.officeFilter === 'ALL') return getSupervisedProjects();
+  return getSupervisedProjects().filter(project => getOfficeFilterKey(project) === state.officeFilter);
 }
 
 function aggregate() {
   const supervisedProjects = getSupervisedProjects();
-  const projects = supervisedProjects.filter(project =>
+  const officeProjects = getOfficeScopedProjects();
+  const projects = officeProjects.filter(project =>
     state.budgetHead === 'ALL' || project.budget_head === state.budgetHead
   );
   const status = Object.fromEntries(STATUS_ORDER.map(key => [key, 0]));
@@ -661,6 +691,10 @@ function renderFilterBarSummary(agg) {
     const supMatch = getSupervisionNames().find(item => item.value === state.supervision);
     parts.push(supMatch ? supMatch.label : state.supervision);
   }
+  if (state.officeFilter !== 'ALL') {
+    const officeMatch = getOfficeFilterOptions().find(item => item.value === state.officeFilter);
+    parts.push(officeMatch ? officeMatch.label : state.officeFilter);
+  }
   if (state.budgetHead !== 'ALL') {
     parts.push(state.budgetHead);
   }
@@ -675,6 +709,7 @@ function renderFilterBarSummary(agg) {
   clearBtn.textContent = t.clearAllFilters;
   clearBtn.hidden =
     state.supervision === 'ALL' &&
+    state.officeFilter === 'ALL' &&
     state.budgetHead === 'ALL' &&
     state.status === 'ALL';
 }
@@ -898,10 +933,9 @@ function sortProjects(projects) {
 
 function getFilteredProjects(budgetHead) {
   const query = state.projectSearch.trim().toLocaleLowerCase();
-  const filtered = getSupervisedProjects().filter(project =>
+  const filtered = getOfficeScopedProjects().filter(project =>
     project.budget_head === budgetHead &&
     (state.status === 'ALL' || getStatusKey(project) === state.status) &&
-    (state.officeFilter === 'ALL' || getOfficeFilterKey(project) === state.officeFilter) &&
     matchesProjectSearch(project, query)
   );
   return sortProjects(filtered);
@@ -1051,6 +1085,8 @@ function renderLabels() {
   document.documentElement.lang = state.lang;
   document.getElementById('filter-cue').textContent = t.filterCue;
   document.getElementById('filter-supervision-label').textContent = t.supervisionLabel;
+  const officeLabel = document.getElementById('filter-office-label');
+  if (officeLabel) officeLabel.textContent = t.officeLabel;
   document.getElementById('filter-budget-head-label').textContent = t.budgetHeadLabel;
   document.getElementById('site-title').textContent = t.siteTitle;
   document.getElementById('site-subtitle').textContent = t.siteSubtitle;
@@ -1076,10 +1112,14 @@ function renderLabels() {
   document.getElementById('lbl-detail-financial').textContent = t.detailFinancial;
   document.getElementById('lbl-detail-finance').textContent = t.detailFinance;
   document.getElementById('lang-toggle').textContent = t.toggle;
-  document.getElementById('filter-status').setAttribute('aria-label', state.lang === 'ne' ? 'ठेक्काको अवस्था' : 'Contract status');
+  const statusSelect = document.getElementById('filter-status');
+  if (statusSelect) {
+    statusSelect.setAttribute('aria-label', state.lang === 'ne' ? 'ठेक्काको अवस्था' : 'Contract status');
+  }
   document.getElementById('filter-supervision').setAttribute('aria-label', t.supervisionLabel);
   document.getElementById('filter-budget-head').setAttribute('aria-label', t.budgetHeadLabel);
-  document.getElementById('filter-office-contracts').setAttribute('aria-label', t.officeLabel);
+  const officeSelect = getOfficeSelectEl();
+  if (officeSelect) officeSelect.setAttribute('aria-label', t.officeLabel);
   document.getElementById('btn-export-csv').textContent = t.exportCsv;
   document.getElementById('btn-reset-table-filters').textContent = t.resetFilters;
   document.getElementById('project-search').placeholder = t.searchProjects;
@@ -1089,7 +1129,6 @@ function renderLabels() {
   const date = generatedAt ? new Date(generatedAt) : null;
   document.getElementById('last-updated').textContent =
     date && !Number.isNaN(date.getTime()) ? date.toLocaleString(state.lang === 'ne' ? 'ne-NP' : 'en-GB') : '—';
-
 }
 
 function render() {
@@ -1333,9 +1372,9 @@ function bindEvents() {
   });
   document.getElementById('btn-clear-all-filters').addEventListener('click', () => {
     state.supervision = 'ALL';
+    state.officeFilter = 'ALL';
     state.budgetHead = 'ALL';
     state.status = 'ALL';
-    state.officeFilter = 'ALL';
     state.projectSearch = '';
     document.getElementById('project-search').value = '';
     resetPages();
@@ -1343,6 +1382,7 @@ function bindEvents() {
   });
   document.getElementById('filter-supervision').addEventListener('change', event => {
     state.supervision = event.target.value;
+    state.officeFilter = 'ALL';
     updateFilterActiveStates();
     resetPages();
     if (state.data) render();
@@ -1354,18 +1394,24 @@ function bindEvents() {
     resetPages();
     if (state.data) render();
   });
-  document.getElementById('filter-status').addEventListener('change', event => {
-    state.status = event.target.value;
-    updateFilterActiveStates();
-    resetPages();
-    if (state.data) render();
-  });
-  document.getElementById('filter-office-contracts').addEventListener('change', event => {
-    state.officeFilter = event.target.value;
-    updateFilterActiveStates();
-    resetPages();
-    if (state.data) renderContractTables();
-  });
+  const statusSelect = document.getElementById('filter-status');
+  if (statusSelect) {
+    statusSelect.addEventListener('change', event => {
+      state.status = event.target.value;
+      updateFilterActiveStates();
+      resetPages();
+      if (state.data) render();
+    });
+  }
+  const officeSelect = getOfficeSelectEl();
+  if (officeSelect) {
+    officeSelect.addEventListener('change', event => {
+      state.officeFilter = event.target.value;
+      updateFilterActiveStates();
+      resetPages();
+      if (state.data) render();
+    });
+  }
   document.getElementById('project-search').addEventListener('input', event => {
     state.projectSearch = event.target.value;
     updateFilterActiveStates();
@@ -1448,6 +1494,8 @@ function renderLabelsWithoutData() {
   document.documentElement.lang = state.lang;
   document.getElementById('filter-cue').textContent = t.filterCue;
   document.getElementById('filter-supervision-label').textContent = t.supervisionLabel;
+  const officeLabel = document.getElementById('filter-office-label');
+  if (officeLabel) officeLabel.textContent = t.officeLabel;
   document.getElementById('filter-budget-head-label').textContent = t.budgetHeadLabel;
   document.getElementById('site-title').textContent = t.siteTitle;
   document.getElementById('site-subtitle').textContent = t.siteSubtitle;
@@ -1475,7 +1523,8 @@ function renderLabelsWithoutData() {
   document.getElementById('lang-toggle').textContent = t.toggle;
   document.getElementById('filter-supervision').setAttribute('aria-label', t.supervisionLabel);
   document.getElementById('filter-budget-head').setAttribute('aria-label', t.budgetHeadLabel);
-  document.getElementById('filter-office-contracts').setAttribute('aria-label', t.officeLabel);
+  const officeSelect = getOfficeSelectEl();
+  if (officeSelect) officeSelect.setAttribute('aria-label', t.officeLabel);
   document.getElementById('btn-export-csv').textContent = t.exportCsv;
   document.getElementById('btn-reset-table-filters').textContent = t.resetFilters;
   document.getElementById('project-search').placeholder = t.searchProjects;

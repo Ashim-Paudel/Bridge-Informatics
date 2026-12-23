@@ -40,25 +40,33 @@
   </div>
 
   <div class="container shared-filter-bar" id="shared-filter-bar">
-    <span class="filter-cue" id="filter-cue">फिल्टर:</span>
-    <div class="filter-control">
-      <label id="filter-supervision-label" for="filter-supervision">सुपरीवेक्षण</label>
-      <select id="filter-supervision" aria-label="सुपरीवेक्षण कार्यालय">
-        <option value="ALL">सबै सुपरीवेक्षण</option>
-      </select>
-    </div>
-    <div class="filter-control">
-      <label id="filter-budget-head-label" for="filter-budget-head">बजेट उप-शीर्षक</label>
-      <select id="filter-budget-head" aria-label="बजेट उप-शीर्षक">
-        <option value="ALL">सबै उप-शीर्षक</option>
-        <option value="33701122">33701122 (स्थानीय)</option>
-        <option value="33701132">33701132 (रणनीतिक)</option>
-      </select>
-    </div>
-    <div class="filter-bar-summary" id="filter-bar-summary">
-      <span class="filter-summary-pill" id="filter-summary-text"></span>
-      <button id="btn-clear-all-filters" type="button" class="btn-outline btn-clear-all" hidden>सबै हटाउनुहोस्</button>
-    </div>
+  <span class="filter-cue" id="filter-cue">फिल्टर:</span>
+  <div class="filter-control">
+    <label id="filter-supervision-label" for="filter-supervision">सुपरीवेक्षण</label>
+    <select id="filter-supervision" aria-label="सुपरीवेक्षण कार्यालय">
+      <option value="ALL">सबै सुपरीवेक्षण</option>
+    </select>
+  </div>
+
+  <div class="filter-control">
+    <label id="filter-office-label" for="filter-office">कार्यालय</label>
+    <select id="filter-office" aria-label="कार्यालय">
+      <option value="ALL">सबै कार्यालय</option>
+    </select>
+  </div>
+
+  <div class="filter-control">
+    <label id="filter-budget-head-label" for="filter-budget-head">बजेट उप-शीर्षक</label>
+    <select id="filter-budget-head" aria-label="बजेट उप-शीर्षक">
+      <option value="ALL">सबै उप-शीर्षक</option>
+      <option value="33701122">33701122 (स्थानीय)</option>
+      <option value="33701132">33701132 (रणनीतिक)</option>
+    </select>
+  </div>
+  <div class="filter-bar-summary" id="filter-bar-summary">
+    <span class="filter-summary-pill" id="filter-summary-text"></span>
+    <button id="btn-clear-all-filters" type="button" class="btn-outline btn-clear-all" hidden>सबै हटाउनुहोस्</button>
+  </div>
   </div>
 
   <main class="container main">
