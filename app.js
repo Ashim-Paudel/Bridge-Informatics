@@ -323,8 +323,10 @@ function getOfficeSupervision(project) {
   return getField(project, 'supervision') || getField(getOfficeRecord(project), 'supervision') || '';
 }
 
-function getOfficeSelectEl() {
-  return document.getElementById('filter-office') || document.getElementById('filter-office-contracts');
+function getOfficeSelectEls() {
+  return ['filter-office', 'filter-office-contracts']
+    .map(id => document.getElementById(id))
+    .filter(Boolean);
 }
 
 function escapeHtml(value) {
@@ -432,13 +434,12 @@ function getOfficeFilterOptions() {
 }
 
 function populateOfficeFilter() {
-  const officeSelect = getOfficeSelectEl();
-  if (!officeSelect) return;
+  const officeSelects = getOfficeSelectEls();
+  if (officeSelects.length === 0) return;
 
   const t = I18N[state.lang];
   const options = getOfficeFilterOptions();
-
-  officeSelect.innerHTML = `<option value="ALL">${escapeHtml(t.allOffices)}</option>` +
+  const optionsHtml = `<option value="ALL">${escapeHtml(t.allOffices)}</option>` +
     options.map(item =>
       `<option value="${escapeHtml(item.value)}">${escapeHtml(item.label)}</option>`
     ).join('');
@@ -446,8 +447,13 @@ function populateOfficeFilter() {
   // Fallback: clear stale office selection if it does not belong to the active supervision
   const isValid = state.officeFilter === 'ALL' || options.some(item => item.value === state.officeFilter);
   if (!isValid) state.officeFilter = 'ALL';
-  officeSelect.value = state.officeFilter;
-  officeSelect.disabled = state.supervision !== 'ALL' && options.length === 0;
+  const isDisabled = state.supervision !== 'ALL' && options.length === 0;
+
+  officeSelects.forEach(officeSelect => {
+    officeSelect.innerHTML = optionsHtml;
+    officeSelect.value = state.officeFilter;
+    officeSelect.disabled = isDisabled;
+  });
 }
 
 function populateFilters() {
@@ -1118,8 +1124,9 @@ function renderLabels() {
   }
   document.getElementById('filter-supervision').setAttribute('aria-label', t.supervisionLabel);
   document.getElementById('filter-budget-head').setAttribute('aria-label', t.budgetHeadLabel);
-  const officeSelect = getOfficeSelectEl();
-  if (officeSelect) officeSelect.setAttribute('aria-label', t.officeLabel);
+  getOfficeSelectEls().forEach(officeSelect => {
+    officeSelect.setAttribute('aria-label', t.officeLabel);
+  });
   document.getElementById('btn-export-csv').textContent = t.exportCsv;
   document.getElementById('btn-reset-table-filters').textContent = t.resetFilters;
   document.getElementById('project-search').placeholder = t.searchProjects;
@@ -1403,15 +1410,17 @@ function bindEvents() {
       if (state.data) render();
     });
   }
-  const officeSelect = getOfficeSelectEl();
-  if (officeSelect) {
+  getOfficeSelectEls().forEach(officeSelect => {
     officeSelect.addEventListener('change', event => {
       state.officeFilter = event.target.value;
+      getOfficeSelectEls().forEach(other => {
+        if (other !== officeSelect) other.value = state.officeFilter;
+      });
       updateFilterActiveStates();
       resetPages();
       if (state.data) render();
     });
-  }
+  });
   document.getElementById('project-search').addEventListener('input', event => {
     state.projectSearch = event.target.value;
     updateFilterActiveStates();
@@ -1523,8 +1532,9 @@ function renderLabelsWithoutData() {
   document.getElementById('lang-toggle').textContent = t.toggle;
   document.getElementById('filter-supervision').setAttribute('aria-label', t.supervisionLabel);
   document.getElementById('filter-budget-head').setAttribute('aria-label', t.budgetHeadLabel);
-  const officeSelect = getOfficeSelectEl();
-  if (officeSelect) officeSelect.setAttribute('aria-label', t.officeLabel);
+  getOfficeSelectEls().forEach(officeSelect => {
+    officeSelect.setAttribute('aria-label', t.officeLabel);
+  });
   document.getElementById('btn-export-csv').textContent = t.exportCsv;
   document.getElementById('btn-reset-table-filters').textContent = t.resetFilters;
   document.getElementById('project-search').placeholder = t.searchProjects;
