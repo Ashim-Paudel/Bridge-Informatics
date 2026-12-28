@@ -195,10 +195,12 @@ const I18N = {
 };
 
 const CONTRACT_COLUMNS_22 = [
-  { key: 'contract_no', ne: 'ठेक्का नं.', en: 'Contract ID', sortable: true },
   { key: 'bridge_name', ne: 'पुलको नाम', en: 'Bridge Name', sortable: true },
+  { key: 'office_name', ne: 'कार्यालय', en: 'Office', sortable: true },
+  { key: 'component_no', ne: 'कम्पोनेन्ट नं.', en: 'Component No.' },
   { key: 'status', ne: 'अवस्था', en: 'Status' },
-  { key: 'contract_amount_k', ne: 'ठेक्का रकम (हजार)', en: 'Contract Amount (NPR 000)', numeric: true, sortable: true },
+  { key: 'contract_amount_k', ne: 'ठेक्का रकम\n(रु हजारमा)', en: 'Contract Amount\n(NPR 000)', numeric: true, sortable: true },
+  { key: 'paid_amount_k', ne: 'भुक्तानी रकम\n(रु हजारमा)', en: 'Paid Amount\n(NPR 000)', numeric: true, sortable: true },
   { key: 'progress', ne: 'प्रगति', en: 'Progress', sortable: true }
 ];
 
@@ -210,7 +212,7 @@ const DETAIL_FIELD_LABELS = {
   office_code: { ne: 'कार्यालय कोड', en: 'Office Code' },
   office_name: { ne: 'कार्यालय', en: 'Office' },
   supervision: { ne: 'सुपरीवेक्षण कार्यालय', en: 'Supervision Office' },
-  component_no: { ne: 'घटक नं.', en: 'Component No.' },
+  component_no: { ne: 'कम्पोनेन्ट नं.', en: 'Component No.' },
   bridge_name: { ne: 'पुलको नाम', en: 'Bridge Name' },
   contract_no: { ne: 'ठेक्का नं.', en: 'Contract No.' },
   contractor_name: { ne: 'निर्माण व्यवसायी', en: 'Contractor' },
@@ -218,8 +220,8 @@ const DETAIL_FIELD_LABELS = {
   original_end_date: { ne: 'सुरु म्याद समाप्ति', en: 'Original End Date' },
   extended_end_date: { ne: 'थप म्याद समाप्ति', en: 'Extended End Date' },
   estimated_cost_k: { ne: 'लागत अनुमान (हजार)', en: 'Estimated Cost (NPR 000)' },
-  contract_amount_k: { ne: 'ठेक्का रकम (हजार)', en: 'Contract Amount (NPR 000)' },
-  paid_amount_k: { ne: 'भुक्तानी (हजार)', en: 'Paid (NPR 000)' },
+  contract_amount_k: { ne: 'ठेक्का रकम (रु हजारमा)', en: 'Contract Amount (NPR 000)' },
+  paid_amount_k: { ne: 'भुक्तानी रकम (रु हजारमा)', en: 'Paid Amount (NPR 000)' },
   budget_2083_84_k: { ne: 'बजेट २०८३/८४ (हजार)', en: 'Budget 2083/84 (NPR 000)' },
   remaining_liability_k: { ne: 'बाँकी दायित्व (हजार)', en: 'Remaining Liability (NPR 000)' },
   certified_bill_liability_k: { ne: 'प्रमाणित बिल दायित्व (हजार)', en: 'Certified Bill Liability (NPR 000)' },
@@ -319,6 +321,11 @@ function getFullOfficeName(project) {
   return getField(project, 'office_name') || getField(getOfficeRecord(project), 'office_name') || '';
 }
 
+function getShortOfficeName(project) {
+  const fullName = String(getFullOfficeName(project) || '').trim();
+  return fullName.replace(/^\d+\s+/, '');
+}
+
 function getOfficeSupervision(project) {
   return getField(project, 'supervision') || getField(getOfficeRecord(project), 'supervision') || '';
 }
@@ -354,7 +361,10 @@ function fmtCurrency(value) {
 }
 
 function getClampedProgress(value) {
-  const number = Number(value);
+  if (value === null || value === undefined || value === '') return 0;
+  const normalized = typeof value === 'string' ? value.replace(/%/g, '').trim() : value;
+  if (normalized === '') return 0;
+  const number = Number(normalized);
   return Number.isFinite(number) ? Math.min(100, Math.max(0, number)) : 0;
 }
 
@@ -602,12 +612,20 @@ function fieldValue(project, key) {
   if (key === 'office_name') return getFullOfficeName(project);
   if (key === 'office_code') return getOfficeCode(project);
   if (key === 'supervision') return getOfficeSupervision(project);
+  if (DETAIL_PROGRESS_FIELDS.has(key)) return project[key] ?? getField(project, key);
   return getField(project, key);
 }
 
 function getColumnValue(project, column) {
   if (column.key === 'status') return getStatusLabel(project);
+  if (column.key === 'office_name') return getShortOfficeName(project);
   return getField(project, column.key);
+}
+
+function formatHeaderLabelHtml(label) {
+  const parts = String(label || '').split('\n');
+  if (parts.length <= 1) return `<span class="th-label">${escapeHtml(label)}</span>`;
+  return `<span class="th-label">${escapeHtml(parts[0])}<span class="th-sub">${escapeHtml(parts.slice(1).join(' '))}</span></span>`;
 }
 
 function renderContractTableHeaders() {
@@ -617,18 +635,19 @@ function renderContractTableHeaders() {
     ['head-32', CONTRACT_COLUMNS_32]
   ].forEach(([headId, columns]) => {
     document.getElementById(headId).innerHTML =
-      `<th data-col="view" class="action-column">${escapeHtml(t.viewAction)}</th>` +
+      `<th data-col="view" class="action-column" aria-label="${escapeHtml(t.viewAction)}"></th>` +
       `<th data-col="serial" class="serial-column">${escapeHtml(t.serialNumber)}</th>` +
       columns.map(column => {
+        const labelHtml = formatHeaderLabelHtml(column[state.lang]);
         if (!column.sortable) {
-          return `<th data-col="${column.key}"${column.numeric ? ' class="numeric"' : ''}>${escapeHtml(column[state.lang])}</th>`;
+          return `<th data-col="${column.key}"${column.numeric ? ' class="numeric"' : ''}>${labelHtml}</th>`;
         }
         const isSorted = state.sort.key === column.key;
         const ariaSort = isSorted ? (state.sort.dir === 'asc' ? 'ascending' : 'descending') : 'none';
         const indicator = isSorted ? (state.sort.dir === 'asc' ? '▲' : '▼') : '⇅';
         return `<th data-col="${column.key}" aria-sort="${ariaSort}"${column.numeric ? ' class="numeric"' : ''}>
           <button type="button" class="th-sort-btn${isSorted ? ' is-sorted' : ''}" data-sort="${column.key}">
-            <span>${escapeHtml(column[state.lang])}</span>
+            ${labelHtml}
             <span class="sort-indicator" aria-hidden="true">${indicator}</span>
           </button>
         </th>`;
@@ -923,8 +942,11 @@ function sortProjects(projects) {
   const locale = state.lang === 'ne' ? 'ne' : 'en';
 
   return [...projects].sort((a, b) => {
-    if (key === 'contract_amount_k') {
-      return (Number(a.contract_amount_k || 0) - Number(b.contract_amount_k || 0)) * factor;
+    if (key === 'contract_amount_k' || key === 'paid_amount_k') {
+      return (Number(a[key] || 0) - Number(b[key] || 0)) * factor;
+    }
+    if (key === 'office_name') {
+      return getShortOfficeName(a).localeCompare(getShortOfficeName(b), locale, { numeric: true, sensitivity: 'base' }) * factor;
     }
     if (key === 'progress') {
       const physDiff = getClampedProgress(a.physical_progress_pct) - getClampedProgress(b.physical_progress_pct);
@@ -952,39 +974,43 @@ function escapeCsvCell(value) {
   return /[",\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
 }
 
+function getCsvExportKeys(rows) {
+  const ignoredKeys = new Set([
+    'status_key', 'status_label_ne', 'status_label_en',
+    'budget_head_label_ne', 'budget_head_label_en',
+    'amount', 'paid', 'remaining'
+  ]);
+  const ordered = [
+    ...DETAIL_FIELD_ORDER,
+    'status',
+    'status_detail',
+    ...Object.values(STATUS_DETAIL_FIELDS).flat()
+  ];
+  const seen = new Set(ordered);
+  rows.forEach(project => {
+    Object.keys(project).forEach(key => {
+      if (key.endsWith('_ne') || ignoredKeys.has(key) || seen.has(key)) return;
+      seen.add(key);
+      ordered.push(key);
+    });
+  });
+  return ordered;
+}
+
 function exportFilteredCsv() {
   if (!state.data) return;
   const t = I18N[state.lang];
   const rows = getFilteredProjects(state.activeTab);
-  const headers = [
-    t.serialNumber,
-    fieldLabel('contract_no'),
-    fieldLabel('bridge_name'),
-    fieldLabel('status'),
-    fieldLabel('office_name'),
-    fieldLabel('supervision'),
-    fieldLabel('contract_amount_k'),
-    fieldLabel('paid_amount_k'),
-    fieldLabel('remaining_liability_k'),
-    fieldLabel('physical_progress_pct'),
-    fieldLabel('financial_progress_pct')
-  ];
+  const exportKeys = getCsvExportKeys(rows);
+  const headers = [t.serialNumber, ...exportKeys.map(fieldLabel)];
 
   const lines = [headers.map(escapeCsvCell).join(',')];
   rows.forEach((project, idx) => {
-    lines.push([
-      idx + 1,
-      getField(project, 'contract_no') || '',
-      getField(project, 'bridge_name') || '',
-      getStatusLabel(project),
-      getFullOfficeName(project),
-      getOfficeSupervision(project),
-      project.contract_amount_k ?? '',
-      project.paid_amount_k ?? '',
-      project.remaining_liability_k ?? '',
-      getClampedProgress(project.physical_progress_pct),
-      getClampedProgress(project.financial_progress_pct)
-    ].map(escapeCsvCell).join(','));
+    const values = exportKeys.map(key => {
+      const value = fieldValue(project, key);
+      return value === undefined || value === null ? '' : value;
+    });
+    lines.push([idx + 1, ...values].map(escapeCsvCell).join(','));
   });
 
   const blob = new Blob([`\uFEFF${lines.join('\r\n')}`], { type: 'text/csv;charset=utf-8;' });
@@ -1040,6 +1066,10 @@ function renderContractTable(budgetHead, columns, bodyId, paginationId) {
           </td>
           <td data-col="serial" class="serial-cell">${fmtNum(serialNumber)}</td>${columns.map(column => {
           if (column.key === 'progress') return renderProgressCell(project);
+          if (column.key === 'office_name') {
+            const officeName = getColumnValue(project, column) || '—';
+            return `<td data-col="office_name" class="office-name-cell" title="${escapeHtml(officeName)}"><span class="office-name-text">${escapeHtml(officeName)}</span></td>`;
+          }
           if (column.key === 'bridge_name') {
             const bridgeName = getColumnValue(project, column) || '—';
             return `<td data-col="bridge_name" class="bridge-name-cell" title="${escapeHtml(bridgeName)}"><span class="bridge-name-text">${escapeHtml(bridgeName)}</span></td>`;
@@ -1200,9 +1230,9 @@ function getDetailKeys(project) {
 }
 
 function getDetailDisplayValue(project, key) {
+  if (DETAIL_PROGRESS_FIELDS.has(key)) return fmtPercent(project[key] ?? fieldValue(project, key));
   const value = fieldValue(project, key);
   if (DETAIL_CURRENCY_FIELDS.has(key)) return fmtCurrency(value);
-  if (DETAIL_PROGRESS_FIELDS.has(key)) return fmtPercent(value);
   return value;
 }
 
